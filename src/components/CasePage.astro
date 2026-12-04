@@ -1,0 +1,83 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { loadSite } from '../lib/site';
+import { t, localePath, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const site = await loadSite();
+const { ui, projects, caseStudies } = site;
+const index = projects.findIndex((p) => p.data.slug === slug);
+const project = projects[index].data;
+const body = caseStudies.find((c) => c.id === `${lang}/${slug}`) ?? caseStudies.find((c) => c.id === `en/${slug}`);
+const { Content } = body ? await render(body) : { Content: null };
+const next = projects.length > 1 ? projects[(index + 1) % projects.length].data : null;
+const pad = (n: number) => String(n).padStart(2, '0');
+const title = t(project.title, lang);
+---
+
+<Base
+  site={site}
+  lang={lang}
+  path={`/work/${slug}`}
+  page="case"
+  title={`${title} · Christian Ray Lantieri`}
+  description={t(project.summary, lang)}
+>
+  <article class="case">
+    <header class="case-head" data-scene="case" data-log={ui.log.case}>
+      <div class="col-text">
+        <p class="label"><a class="br" href={localePath(lang, '/#work')}><span aria-hidden="true">[</span>← {t(ui.work.back, lang)}<span aria-hidden="true">]</span></a> <span>[{t(ui.work.case, lang)} {pad(index + 1)}]</span></p>
+        <h1 class="case-title">{title}</h1>
+        <p class="case-summary">{t(project.summary, lang)}</p>
+        <dl class="meta case-meta">
+          <div><dt>{t(ui.work.type, lang)}</dt><dd>{t(project.type, lang)}</dd></div>
+          <div><dt>{t(ui.work.year, lang)}</dt><dd>{project.year}</dd></div>
+          <div><dt>{t(ui.work.role, lang)}</dt><dd>{t(project.role, lang)}</dd></div>
+          {project.services.length > 0 && <div><dt>{t(ui.work.services, lang)}</dt><dd>{project.services.map((s) => t(s, lang)).join(', ')}</dd></div>}
+          <div><dt>{t(ui.work.stack, lang)}</dt><dd>{project.stack.join(', ')}</dd></div>
+          {project.url && <div><dt>{t(ui.work.link, lang)}</dt><dd><a href={project.url} rel="noopener" target="_blank">{project.url.replace(/^https?:\/\//, '')} ↗</a></dd></div>}
+        </dl>
+      </div>
+    </header>
+
+    <figure class="case-cover">
+      <img src={project.cover.src} alt={t(project.cover.alt, lang)} width={project.cover.width} height={project.cover.height} decoding="async" />
+    </figure>
+
+    <div class="case-body" data-scene="reading">
+      {Content && <div class="prose"><Content /></div>}
+
+      {project.results.length > 0 && (
+        <ul class="case-results">
+          {project.results.map((r) => <li><p class="stat-value">{r.value}</p><p class="stat-label">{t(r.label, lang)}</p></li>)}
+        </ul>
+      )}
+    </div>
+
+    {project.gallery.length > 0 && (
+      <div class="case-gallery">
+        {project.gallery.map((g) => (
+          <figure style={`--ratio:${g.width / g.height}`}>
+            <img src={g.src} alt={t(g.alt, lang)} width={g.width} height={g.height} loading="lazy" decoding="async" />
+          </figure>
+        ))}
+      </div>
+    )}
+
+    <nav class="case-next" aria-label={t(ui.work.next, lang)}>
+      {next ? (
+        <a href={localePath(lang, `/work/${next.slug}`)}>
+          <span class="label">[{t(ui.work.next, lang)}]</span>
+          <span class="case-next-title">{t(next.title, lang)}</span>
+        </a>
+      ) : (
+        <a href={localePath(lang, '/#work')}>
+          <span class="label">[{t(ui.work.back, lang)}]</span>
+          <span class="case-next-title">{t(ui.sections.work, lang)}</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</Base>

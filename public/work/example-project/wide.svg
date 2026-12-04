@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#DDE1E7"/>
+<line x1="0" y1="0" x2="0" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="0" x2="1600" y2="0" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="133" y1="0" x2="133" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="133" x2="1600" y2="133" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="267" y1="0" x2="267" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="267" x2="1600" y2="267" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="400" y1="0" x2="400" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="400" x2="1600" y2="400" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="533" y1="0" x2="533" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="533" x2="1600" y2="533" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="667" y1="0" x2="667" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="667" x2="1600" y2="667" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="800" y1="0" x2="800" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="800" x2="1600" y2="800" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="933" y1="0" x2="933" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="933" x2="1600" y2="933" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="1067" y1="0" x2="1067" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="1067" x2="1600" y2="1067" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="1200" y1="0" x2="1200" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="1200" x2="1600" y2="1200" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="1333" y1="0" x2="1333" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="1333" x2="1600" y2="1333" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="1467" y1="0" x2="1467" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="1467" x2="1600" y2="1467" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="1600" y1="0" x2="1600" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="1600" x2="1600" y2="1600" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="0" x2="1600" y2="900" stroke="#C3C9D1" stroke-width="2"/><line x1="1600" y1="0" x2="0" y2="900" stroke="#C3C9D1" stroke-width="2"/>
+<text x="800" y="850" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="32" fill="#4F5763" letter-spacing="2">[DA COMPILARE] 16:9</text>
+</svg>

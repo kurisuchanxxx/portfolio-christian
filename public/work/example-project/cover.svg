@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<rect width="1600" height="1000" fill="#DDE1E7"/>
+<rect x="0" y="0" width="1600" height="70" fill="#C3C9D1"/>
+<circle cx="32" cy="35" r="12" fill="#7A828E"/>
+<circle cx="61" cy="35" r="12" fill="#7A828E"/>
+<circle cx="90" cy="35" r="12" fill="#7A828E"/>
+<rect x="112" y="200" width="672" height="70" fill="#4F5763"/>
+<rect x="112" y="300" width="512" height="70" fill="#4F5763"/>
+<rect x="112" y="420" width="480" height="20" fill="#7A828E"/>
+<rect x="112" y="460" width="416" height="20" fill="#7A828E"/>
+<rect x="112" y="540" width="192" height="60" fill="#14171C"/>
+<rect x="896" y="180" width="592" height="460" fill="#C3C9D1"/>
+<circle cx="1192" cy="410" r="120" fill="#AEB5BF"/>
+<rect x="112" y="720" width="432" height="200" fill="#C3C9D1"/>
+<rect x="144" y="760" width="192" height="25" fill="#7A828E"/>
+<rect x="576" y="720" width="432" height="200" fill="#C3C9D1"/>
+<rect x="608" y="760" width="192" height="25" fill="#7A828E"/>
+<rect x="1040" y="720" width="432" height="200" fill="#C3C9D1"/>
+<rect x="1072" y="760" width="192" height="25" fill="#7A828E"/>
+<text x="800" y="944" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="35" fill="#4F5763" letter-spacing="2">[DA COMPILARE] COVER 16:10</text>
+</svg>

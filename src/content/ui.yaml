@@ -1,0 +1,132 @@
+# Etichette dell'interfaccia. Ogni voce ha en e it.
+
+meta:
+  title: { en: "Christian Ray Lantieri, Co-founder of Ctrl Studio", it: "Christian Ray Lantieri, Co-founder di Ctrl Studio" }
+  description:
+    en: "Portfolio and CV of Christian Ray Lantieri: co-founder of Ctrl Studio in Ancona, building and selling websites, management software, automations and AI tools for small and mid-sized businesses."
+    it: "Portfolio e CV di Christian Ray Lantieri: co-founder di Ctrl Studio ad Ancona, costruisce e vende siti, gestionali, automazioni e strumenti AI per le PMI."
+  cvTitle: { en: "CV, Christian Ray Lantieri", it: "CV, Christian Ray Lantieri" }
+
+skip: { en: "Skip to content", it: "Vai al contenuto" }
+newTab: { en: "(opens in a new tab)", it: "(si apre in una nuova scheda)" }
+
+nav:
+  work: { en: "Work", it: "Lavori" }
+  about: { en: "About", it: "Chi sono" }
+  contact: { en: "Contact", it: "Contatti" }
+  cv: { en: "CV", it: "CV" }
+  portfolio: { en: "Portfolio", it: "Portfolio" }
+  menu: { en: "Menu", it: "Menu" }
+  language: { en: "Language", it: "Lingua" }
+  primary: { en: "Primary", it: "Principale" }
+
+sections:
+  about: { en: "Manifesto", it: "Manifesto" }
+  numbers: { en: "Numbers", it: "Numeri" }
+  numbersTitle: { en: "Proof, with sources.", it: "Le prove, con la fonte." }
+  work: { en: "Selected work", it: "Lavori selezionati" }
+  workIndex: { en: "Index", it: "Indice" }
+  services: { en: "Services & skills", it: "Servizi e competenze" }
+  servicesTitle: { en: "From the brand to the last automation.", it: "Dal brand all’ultima automazione." }
+  experience: { en: "Experience", it: "Esperienza" }
+  experienceTitle: { en: "Ancona, Lisbon, and back.", it: "Ancona, Lisbona, e ritorno." }
+  stack: { en: "Stack & tools", it: "Stack e strumenti" }
+  contact: { en: "Contact", it: "Contatti" }
+  contactTitle: { en: "Let’s build the next one.", it: "Costruiamo il prossimo." }
+
+hero:
+  cta: { en: "Write to me", it: "Scrivimi" }
+  cv: { en: "Read the CV", it: "Leggi il CV" }
+  scroll: { en: "Scroll", it: "Scorri" }
+
+stats:
+  source: { en: "Source", it: "Fonte" }
+
+work:
+  view: { en: "View case", it: "Apri il caso" }
+  year: { en: "Year", it: "Anno" }
+  role: { en: "Role", it: "Ruolo" }
+  type: { en: "Type", it: "Tipo" }
+  stack: { en: "Stack", it: "Stack" }
+  services: { en: "Services", it: "Servizi" }
+  link: { en: "Live", it: "Online" }
+  next: { en: "Next project", it: "Progetto successivo" }
+  back: { en: "All work", it: "Tutti i lavori" }
+  case: { en: "Case", it: "Caso" }
+  empty: { en: "Case studies are on their way.", it: "I casi studio stanno arrivando." }
+
+experience:
+  present: { en: "present", it: "oggi" }
+  work: { en: "Work", it: "Lavoro" }
+  education: { en: "Education", it: "Formazione" }
+
+contact:
+  email: { en: "Email", it: "Email" }
+  copy: { en: "Copy email", it: "Copia email" }
+  copied: { en: "Email copied", it: "Email copiata" }
+  based: { en: "Based in Ancona, Italy. Working in English and Italian.", it: "Ad Ancona. Lavoro in italiano e in inglese." }
+
+footer:
+  weather: { en: "Weather data by Open-Meteo.com (CC BY 4.0)", it: "Dati meteo di Open-Meteo.com (CC BY 4.0)" }
+  rights: { en: "All rights reserved.", it: "Tutti i diritti riservati." }
+
+cv:
+  print: { en: "Print / PDF", it: "Stampa / PDF" }
+  profile: { en: "Profile", it: "Profilo" }
+  experience: { en: "Experience", it: "Esperienza" }
+  education: { en: "Education", it: "Formazione" }
+  projects: { en: "Selected projects", it: "Progetti selezionati" }
+  skills: { en: "Skills", it: "Competenze" }
+  services: { en: "What I do", it: "Cosa faccio" }
+  stack: { en: "Stack", it: "Stack" }
+  languages: { en: "Languages", it: "Lingue" }
+  interests: { en: "Interests", it: "Interessi" }
+  contact: { en: "Contact", it: "Contatti" }
+  country: { en: "Italy", it: "Italia" }
+
+menu:
+  label: { en: "Command menu", it: "Menu comandi" }
+  placeholder: { en: "Type a command or a section…", it: "Scrivi un comando o una sezione…" }
+  empty: { en: "No results", it: "Nessun risultato" }
+  goTo: { en: "Go to", it: "Vai a" }
+  pages: { en: "Pages", it: "Pagine" }
+  actions: { en: "Actions", it: "Azioni" }
+  links: { en: "Links", it: "Link" }
+  home: { en: "Home", it: "Home" }
+  openCv: { en: "Open the CV", it: "Apri il CV" }
+  switchLang: { en: "Leggi in italiano", it: "Read in English" }
+  reduceMotion: { en: "Reduce motion", it: "Riduci il movimento" }
+  restoreMotion: { en: "Restore motion", it: "Ripristina il movimento" }
+  hint: { en: "↑↓ to move · Enter to open · Esc to close", it: "↑↓ per scorrere · Invio per aprire · Esc per chiudere" }
+
+live:
+  weatherLoading: { en: "weather…", it: "meteo…" }
+
+# Condizioni meteo (codici WMO di Open-Meteo).
+weather:
+  clear: { en: "Clear", it: "Sereno" }
+  partly: { en: "Partly cloudy", it: "Poco nuvoloso" }
+  cloudy: { en: "Cloudy", it: "Nuvoloso" }
+  fog: { en: "Fog", it: "Nebbia" }
+  drizzle: { en: "Drizzle", it: "Pioviggine" }
+  rain: { en: "Rain", it: "Pioggia" }
+  snow: { en: "Snow", it: "Neve" }
+  showers: { en: "Showers", it: "Rovesci" }
+  storm: { en: "Thunderstorm", it: "Temporale" }
+
+# Righe del log di build, una per sezione. Restano in inglese: sono la console del sistema.
+log:
+  boot: "> boot portfolio"
+  scene: "> loading scene"
+  ready: "> scene ready"
+  static: "> static mode"
+  hero: "> build christian-ray-lantieri · raw block"
+  about: "> compile manifesto"
+  numbers: "> verify numbers · sources attached"
+  work: "> render work"
+  services: "> link services · brand → web → software → automation"
+  experience: "> trace route · ancona ⇄ lisbon"
+  stack: "> mount stack · modules"
+  contact: "> build complete"
+  case: "> open case"
+  cv: "> print-ready cv"

@@ -1,0 +1,42 @@
+# Servizi e competenze. L'ordine è quello del grafo nella scena:
+# brand -> sito -> software -> automazione, con business che chiude il cerchio.
+
+- id: brand
+  title:
+    en: "Brand & digital strategy"
+    it: "Brand e strategia digitale"
+  text:
+    en: "Positioning, identity and a plan that holds brand, website and tools together."
+    it: "Posizionamento, identità e un piano che tiene insieme brand, sito e strumenti."
+
+- id: web
+  title:
+    en: "Websites & e-commerce"
+    it: "Siti web ed e-commerce"
+  text:
+    en: "The studio’s strongest suit: Webflow, Astro + Sanity and WordPress, with a CMS the client can run."
+    it: "Il punto di forza dello studio: Webflow, Astro + Sanity e WordPress, con un CMS che il cliente gestisce da solo."
+
+- id: software
+  title:
+    en: "Management software & custom tools"
+    it: "Gestionali e software su misura"
+  text:
+    en: "CRMs, ERPs and internal tools shaped around how a business actually works."
+    it: "CRM, ERP e strumenti interni costruiti su come lavora davvero un’azienda."
+
+- id: automation
+  title:
+    en: "Automations & AI tools"
+    it: "Automazioni e strumenti AI"
+  text:
+    en: "Workflows and AI agents that take repetitive work off people, with a person approving what matters."
+    it: "Flussi e agenti AI che tolgono il lavoro ripetitivo alle persone, con una persona che approva ciò che conta."
+
+- id: business
+  title:
+    en: "Business development"
+    it: "Business development"
+  text:
+    en: "B2B outbound, pipeline design, consultative selling, pricing and scoping."
+    it: "Outbound B2B, costruzione della pipeline, vendita consulenziale, pricing e scoping."
