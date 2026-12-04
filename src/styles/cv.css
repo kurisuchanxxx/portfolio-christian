@@ -1,0 +1,76 @@
+/* /cv: impaginazione calma, stessi token del portfolio, e foglio di stampa A4. */
+
+.cv {
+  position: relative; z-index: 2;
+  width: min(1120px, 100%); margin: 0 auto;
+  padding: 150px var(--pad) 120px;
+}
+.cv-head { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-bottom: 36px; border-bottom: 1px solid var(--line); }
+.cv-name { font: 400 clamp(48px, 6vw, 88px) / 0.95 var(--serif); letter-spacing: -0.02em; margin-top: 14px; }
+.cv-headline { font-size: var(--t-lead); line-height: 1.35; margin-top: 14px; max-width: 34em; }
+.cv-head-side { display: grid; justify-items: end; gap: 10px; }
+.cv-status { font: 500 var(--t-label) / 1.4 var(--mono); letter-spacing: 0.04em; }
+.cv-print { margin-right: -4px; }
+.no-js .cv-print { display: none; }
+
+.cv-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px 64px; margin-top: 40px; }
+.cv-side { display: grid; gap: 32px; align-content: start; }
+.cv-main { display: grid; gap: 44px; align-content: start; }
+.cv-h {
+  font: 500 var(--t-label) / 1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2);
+  padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line-soft);
+}
+.cv-list { display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
+.cv-list a { text-decoration: none; }
+.cv-list a:hover { text-decoration: underline; }
+.cv-muted { color: var(--ink-2); }
+.cv-small { font-size: 15px; line-height: 1.5; }
+.cv-stack { display: grid; gap: 10px; font-size: 15px; line-height: 1.4; }
+.cv-stack dt { font: 500 11px / 1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.cv-summary { font-size: 18px; line-height: 1.55; max-width: 44em; }
+.cv-entry { padding: 4px 0 22px; }
+.cv-entry + .cv-entry { padding-top: 22px; border-top: 1px solid var(--line-soft); }
+.cv-role { font: 600 18px / 1.3 var(--sans); }
+.cv-role a { text-decoration: none; }
+.cv-meta { font: 500 var(--t-label) / 1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); margin-top: 6px; }
+.cv-desc { margin-top: 10px; font-size: 16px; line-height: 1.5; }
+.cv-points { margin-top: 10px; display: grid; gap: 6px; font-size: 16px; line-height: 1.5; }
+.cv-points li { position: relative; padding-left: 1.4em; }
+.cv-points li::before { content: '—'; position: absolute; left: 0; color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .cv { padding-top: 120px; }
+  .cv-head { grid-template-columns: 1fr; }
+  .cv-head-side { justify-items: start; }
+  .cv-grid { grid-template-columns: 1fr; }
+  .cv-side { order: 2; }
+}
+
+@media print {
+  @page { size: A4; margin: 13mm 14mm 15mm; }
+  html, body { background: #fff !important; color: #000; }
+  body { font-size: 9.5pt; }
+  .fog, .scene-host, .scanlines, .cursor, .sys-header, .sys-bottom, .skip-link, .cmd, .cv-print, .site-footer { display: none !important; }
+  .cv { width: auto; padding: 0; }
+  .cv-label { display: none; }
+  .cv-head { padding-bottom: 5mm; border-bottom-color: #000; grid-template-columns: 1fr auto; }
+  .cv-name { font-size: 28pt; margin-top: 0; }
+  .cv-headline { font-size: 11pt; margin-top: 2mm; }
+  .cv-status { font-size: 7.5pt; color: #000; }
+  .cv-grid { grid-template-columns: 46mm minmax(0, 1fr); gap: 6mm 8mm; margin-top: 6mm; }
+  .cv-side, .cv-main { display: block; }
+  .cv-side > section + section { margin-top: 5mm; }
+  .cv-main > section + section { margin-top: 6mm; }
+  .cv-side { order: 0; }
+  .cv-h { font-size: 7pt; color: #333; padding-bottom: 1.5mm; margin-bottom: 2.5mm; border-bottom-color: #999; break-after: avoid; }
+  .cv-list, .cv-small, .cv-stack { font-size: 8.5pt; gap: 1mm; }
+  .cv-stack dt { font-size: 6.5pt; color: #333; }
+  .cv-summary { font-size: 9.5pt; }
+  .cv-entry { padding: 0 0 3mm; break-inside: avoid; }
+  .cv-entry + .cv-entry { padding-top: 3mm; border-top-color: #ccc; }
+  .cv-role { font-size: 10pt; }
+  .cv-meta { font-size: 7pt; color: #333; margin-top: 1mm; }
+  .cv-desc, .cv-points { font-size: 9pt; margin-top: 1.5mm; gap: 1mm; }
+  .cv-muted, .cv-points li::before { color: #444; }
+  a { color: #000; text-decoration: none; }
+}

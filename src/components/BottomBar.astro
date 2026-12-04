@@ -1,0 +1,30 @@
+---
+import { t, type Lang } from '../lib/i18n';
+import type { Site } from '../lib/site';
+
+interface Props { site: Site; lang: Lang }
+const { site, lang } = Astro.props;
+const { settings, ui } = site;
+const loc = settings.location;
+const weatherLabels = Object.fromEntries(
+  Object.entries(ui.weather as Record<string, { en: string; it: string }>).map(([k, v]) => [k, t(v, lang)]),
+);
+---
+
+<div class="sys-bottom">
+  <p class="sys-log" aria-hidden="true" data-log-scene={ui.log.scene} data-log-static={ui.log.static}><span data-log-out>{ui.log.boot}</span><span class="caret">_</span></p>
+  <p
+    class="sys-live"
+    data-live
+    data-lat={loc.latitude}
+    data-lon={loc.longitude}
+    data-tz={loc.timezone}
+    data-lang={lang}
+    data-weather-labels={JSON.stringify(weatherLabels)}
+  >
+    <span class="live-dot" aria-hidden="true"></span>
+    <span class="live-city">{loc.city}, {loc.country}</span>
+    <span class="live-time" data-live-time hidden></span>
+    <span class="live-weather" data-live-weather hidden></span>
+  </p>
+</div>
