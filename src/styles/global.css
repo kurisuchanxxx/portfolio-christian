@@ -5,10 +5,10 @@
 
 :root {
   --fog-core: #f5f7fa;
-  --fog: #e3e7ec;
-  --fog-edge: #cbd1d8;
+  --fog: #d4d7dc;
+  --fog-edge: #a8adb5;
   --ink: #14171c;
-  --ink-2: #4f5763;
+  --ink-2: #33383f;
   --line: #9aa2ad;
   --line-soft: rgb(154 162 173 / 0.45);
   --accent: #2a44e8;
@@ -84,8 +84,9 @@ main:focus { outline: none; }
 .fog {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 62% 58% at 58% 46%, rgb(255 255 255 / 0.95) 0%, rgb(245 247 250 / 0.7) 28%, rgb(227 231 236 / 0) 64%),
-    radial-gradient(ellipse 120% 100% at 50% 50%, var(--fog) 40%, var(--fog-edge) 100%);
+    radial-gradient(ellipse 52% 50% at 58% 46%, rgb(255 255 255 / 0.92) 0%, rgb(240 242 245 / 0.62) 30%, rgb(212 215 220 / 0) 66%),
+    linear-gradient(180deg, rgb(150 156 165 / 0.35) 0%, rgb(150 156 165 / 0) 18%, rgb(150 156 165 / 0) 82%, rgb(150 156 165 / 0.35) 100%),
+    radial-gradient(ellipse 95% 85% at 50% 50%, var(--fog) 30%, var(--fog-edge) 100%);
 }
 .fog::after {
   content: ''; position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: multiply;

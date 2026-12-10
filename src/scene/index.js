@@ -22,7 +22,7 @@ export function sceneSupport() {
 
 export function bootScene({ canvas, ScrollTrigger, log, onFallback, force = false }) {
   const mobile = window.matchMedia('(max-width: 860px)').matches || window.matchMedia('(pointer: coarse)').matches;
-  const tier = mobile ? { count: 900, dpr: 1.5, antialias: false, ghosts: 2 } : { count: 3000, dpr: 1.75, antialias: true, ghosts: 3 };
+  const tier = mobile ? { count: 1100, dpr: 1.5, antialias: false, ghosts: 2 } : { count: 4000, dpr: 1.75, antialias: true, ghosts: 3 };
 
   let director = null;
   const engine = createEngine(canvas, {

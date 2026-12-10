@@ -94,9 +94,12 @@ npm run test:pdf        # /cv in PDF A4
   - scena unica: ogni sezione porta il nucleo di poliedri e uno o due anelli in orbita (`withCore` in `shapes.js`), e su desktop la scena occupa quasi tutto lo schermo;
   - testo in pannelli HUD (classe `.hud`): angolini, intestazione tratteggiata, sfondo chiaro sfocato; caratteri di dimensione normale;
   - transizioni tra sezioni a barre chiare o blocchi di pixel (`src/scene/wipe.js`), solo con la scena attiva;
+  - hero: un pianeta con gli anelli, come Saturno (`core` in `shapes.js`): guscio di cubi grigio medio che gira sul suo asse, quattro fasce di anelli piatti con la divisione vuota, velocità più lenta verso l'esterno, tre piccoli poliedri fermi come lune. Desktop 4.000 cubi, mobile 1.100;
+  - sfondo più grigio con vignettatura e fasce scure in alto e in basso; `--ink-2` più scuro (#33383f) per restare leggibile ai bordi;
+  - contatti (`gate`): anelli larghi e piatti di cubi che girano intorno al pannello, con il cubo blu sopra;
   - esperienza: il mondo a continenti pieni in cubi grigio scuro (attributo `tone` dei punti, `aTone` nel motore). La maschera delle terre è `src/scene/land.js`, generata da Natural Earth (world-atlas, land-50m, dominio pubblico) a 1°.
 - **Animazioni dell'interfaccia** (`src/scripts/reveal.js`): titoli che entrano parola per parola, etichette che si decodificano, numeri che contano e fonti che si scrivono a ogni passo, link e cursore magnetici. Con reduced motion e senza JavaScript non si attiva nulla e il testo resta tutto visibile.
-- **Livelli.** Desktop con 3.000 cubi, mobile con 900.
+- **Livelli.** Desktop con 4.000 cubi, mobile con 1.100.
 - **Quando la scena si spegne.** Senza WebGL2, con il risparmio dati attivo, con poca memoria o CPU, o se resta sotto i 30 fps per circa due secondi. In tutti questi casi il sito resta completo.
 
 ## Cosa manca rispetto al piano, e in che ordine conviene continuare

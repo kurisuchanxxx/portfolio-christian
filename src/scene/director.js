@@ -23,7 +23,7 @@ const SHAPES = {
   services: ({ mobile, data }) => ({ ...S.withCore(S.graph({ mobile, count: data.services }), { mobile, size: 0.2 }), mouse: 0.4, alpha: mobile ? 0.4 : 1 }),
   experience: ({ mobile, step, data }) => ({ ...S.withCore(S.map({ mobile, city: data.cities[step] }), { mobile, size: 0.12, ring: 0.62 }), mouse: 0.3 }),
   stack: ({ mobile, data }) => ({ ...S.withCore(S.modules({ mobile, groups: data.groups }), { mobile, size: 0.22 }), mouse: 0.45, alpha: mobile ? 0.4 : 1 }),
-  contact: ({ mobile }) => ({ ...S.withCore(S.beacon(), { mobile, size: 0.75, ring: 1.6 }), mouse: 0.8 }),
+  contact: ({ mobile }) => ({ ...S.gate({ mobile }), mouse: 0.6 }),
 };
 
 /**
@@ -33,13 +33,13 @@ const SHAPES = {
  */
 const LAYOUT = {
   desktop: {
-    hero: [0.2, 0.0, 0.42, 0.62],
+    hero: [0.21, 0.0, 0.56, 0.7],
     about: [0.1, 0.0, 0.74, 0.8],
     numbers: [0.1, 0.0, 0.7, 0.8],
     services: [0.1, 0.0, 0.74, 0.8],
     experience: [0.06, 0.02, 0.92, 0.86],
     stack: [0.1, 0.0, 0.7, 0.8],
-    contact: [0.0, 0.16, 0.62, 0.56],
+    contact: [0.0, -0.06, 0.98, 0.86],
     default: [0.1, 0, 0.7, 0.8],
   },
   mobile: {
@@ -49,7 +49,7 @@ const LAYOUT = {
     services: [0, 0.25, 0.94, 0.38],
     experience: [0, 0.31, 0.94, 0.3],
     stack: [0, 0.25, 0.86, 0.38],
-    contact: [0, 0.24, 0.9, 0.36],
+    contact: [0, 0.12, 1.25, 0.5],
     default: [0, 0.22, 0.9, 0.38],
   },
 };

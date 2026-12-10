@@ -114,18 +114,15 @@ export function block({ side = 12, seed = 7 } = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero: il nucleo. Poliedri diversi e qualche cubo stretti insieme,  */
-/* e intorno anelli di cubi che scorrono su orbite inclinate: i pezzi */
-/* arrivano e girano intorno a quello che si sta costruendo. Il cubo  */
-/* blu è il pezzo in arrivo, su uno degli anelli.                     */
+/* Hero: il pianeta con gli anelli. Nucleo di poliedri per le sezioni. */
 /* ------------------------------------------------------------------ */
-export function core({ mobile = false, seed = 11 } = {}) {
+
+/** Il nucleo di poliedri: lo usano le sezioni (withCore). */
+export function corePolys({ mobile = false, seed = 11 } = {}) {
   const r = rng(seed);
-  const pts = [];
   const polys = [];
   const types = ['ico', 'octa', 'tetra', 'dodeca', 'tetra', 'octa', 'ico', 'tetra', 'octa', 'dodeca', 'tetra', 'ico', 'octa', 'tetra'];
   const nPoly = mobile ? 9 : types.length;
-  // nucleo: punti su un guscio irregolare, i più grandi vicino al centro
   for (let i = 0; i < nPoly; i++) {
     const u = r() * 2 - 1, th = r() * Math.PI * 2;
     const rad = i === 0 ? 0 : 2.2 + r() * 2.6;
@@ -141,68 +138,87 @@ export function core({ mobile = false, seed = 11 } = {}) {
       orbit: 0.05 + r() * 0.04, ox: 0.15, oy: 1, oz: 0.1,
     });
   }
-  // qualche cubo dentro il nucleo
-  for (let i = 0; i < (mobile ? 10 : 18); i++) {
-    const u = r() * 2 - 1, th = r() * Math.PI * 2, rad = 2.6 + r() * 2.6, q = Math.sqrt(1 - u * u);
-    pts.push(P(Math.cos(th) * q * rad, u * rad, Math.sin(th) * q * rad, 0.9 + r() * 1.1, 1, -1, r() * 0.3));
+  return polys;
+}
+
+/**
+ * Hero: un pianeta con gli anelli, come Saturno. Il pianeta è un guscio di cubi che gira sul suo asse,
+ * gli anelli sono fasce piatte di cubi piccoli sullo stesso piano, con una divisione vuota in mezzo;
+ * le fasce interne girano più veloci di quelle esterne. Tre poliedri fanno da lune.
+ */
+export function core({ mobile = false, seed = 11 } = {}) {
+  const r = rng(seed);
+  const pts = [];
+  const PR = 6; // raggio del pianeta
+  // pianeta: punti di Fibonacci su una sfera, con fasce di latitudine più o meno chiare
+  const nP = mobile ? 320 : 860;
+  const sP = mobile ? 1.25 : 0.86;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < nP; i++) {
+    const y = 1 - ((i + 0.5) / nP) * 2, q = Math.sqrt(1 - y * y), a = i * golden;
+    const band = Math.floor((y + 1) * 5.5) % 2;
+    const p = P(Math.cos(a) * q * PR, y * PR, Math.sin(a) * q * PR, sP * (0.9 + r() * 0.2), band ? 1 : 0.82, -1, 0.05 + r() * 0.3);
+    p.orbit = [0, 1, 0, 0.09];
+    p.param = (y + 1) / 2;
+    // il pianeta è grigio medio, più scuro degli anelli: si legge come un corpo pieno
+    p.tone = band ? 0.5 : 0.62;
+    pts.push(p);
   }
-  // anelli: raggio, inclinazione (intorno a x e a z), velocità, dimensione dei cubi, enfasi
-  const rings = [
-    { R: 8.2, tx: 1.15, tz: 0.35, w: 0.16, s: 0.62, e: 1 },
-    { R: 10.6, tx: 0.42, tz: -0.62, w: -0.11, s: 0.72, e: 1, accent: true },
-    { R: 13.2, tx: 1.38, tz: -0.18, w: 0.075, s: 0.82, e: 0.85 },
-    { R: 16.2, tx: 0.86, tz: 0.78, w: -0.055, s: 0.95, e: 0.6 },
+  // anelli: [raggio interno, raggio esterno, densità, dimensione dei cubi, enfasi]
+  const bands = [
+    [8.0, 9.6, 1.0, 0.36, 0.75],
+    [9.8, 12.4, 1.25, 0.44, 1],
+    // divisione vuota tra 12.4 e 13.2
+    [13.2, 15.2, 0.95, 0.42, 0.92],
+    [15.8, 16.4, 0.45, 0.34, 0.7],
   ];
-  const use = mobile ? rings.slice(0, 3) : rings;
-  use.forEach((g, gi) => {
-    // asse dell'anello: y ruotato di tx intorno a x, poi di tz intorno a z
-    const cx = Math.cos(g.tx), sx = Math.sin(g.tx), cz = Math.cos(g.tz), sz = Math.sin(g.tz);
-    const rotP = (x, y, z) => {
-      const y1 = y * cx - z * sx, z1 = y * sx + z * cx;
-      return [x * cz - y1 * sz, x * sz + y1 * cz, z1];
-    };
-    const axis = rotP(0, 1, 0);
-    const step = g.s * 1.45;
-    const n = Math.floor((Math.PI * 2 * g.R) / step);
-    // tratti pieni e vuoti, così lo scorrimento si vede
-    const dash = 9 + Math.floor(r() * 10), gap = 2 + Math.floor(r() * 4);
-    let accentDone = !g.accent;
+  const nR = mobile ? 740 : 2900;
+  const area = bands.reduce((t, [a, b, d]) => t + (b * b - a * a) * d, 0);
+  let accentDone = false;
+  bands.forEach(([r0, r1, dens, cs, e], bi) => {
+    const n = Math.round((nR * (r1 * r1 - r0 * r0) * dens) / area);
     for (let k = 0; k < n; k++) {
-      if (k % (dash + gap) >= dash) continue;
-      const a = (k / n) * Math.PI * 2;
-      const [x, y, z] = rotP(Math.cos(a) * g.R, 0, Math.sin(a) * g.R);
-      const p = P(x, y, z, g.s, g.e, -1, 0.35 + gi * 0.15 + (k / n) * 0.15);
-      if (!accentDone && k % (dash + gap) === Math.floor(dash / 2) && k > n * 0.55) {
-        p.e = 2; p.s = g.s * 1.25; accentDone = true;
-      }
-      p.orbit = [axis[0], axis[1], axis[2], g.w];
-      p.param = k / n;
+      const rad = Math.sqrt(r0 * r0 + r() * (r1 * r1 - r0 * r0));
+      const a = r() * Math.PI * 2;
+      const size = (mobile ? cs * 1.6 : cs) * (0.75 + r() * 0.5);
+      const p = P(Math.cos(a) * rad, (r() - 0.5) * 0.25, Math.sin(a) * rad, size, e, -1, 0.3 + bi * 0.12 + r() * 0.2);
+      if (!accentDone && bi === 1 && k > n * 0.5) { p.e = 2; p.s = size * 2.6; accentDone = true; }
+      // velocità di Keplero, più lenta verso l'esterno
+      p.orbit = [0, 1, 0, 0.55 * Math.pow(8 / rad, 1.5) * 0.32];
+      p.param = a / (Math.PI * 2);
       pts.push(p);
     }
   });
-  const ext = (use.at(-1).R + 1) * 2;
+  // lune: tre poliedri piccoli, fermi dietro e ai lati del pianeta (girano solo su sé stessi),
+  // così non passano mai davanti alla telecamera
+  const moons = [['ico', -18, 5, -9, 0.8], ['octa', 19, -4, -7, 0.6], ['dodeca', 11, 8, -14, 0.55]].slice(0, mobile ? 2 : 3);
+  const polys = moons.map(([type, x, y, z, size], i) => ({
+    type, x, y, z, s: size, o: 0.6 + i * 0.1,
+    spin: 0.2 + i * 0.07, ax: 0.2, ay: 1, az: 0.1, rx: r() - 0.5, ry: r() - 0.5, rz: r() - 0.5, ang: r() * Math.PI * 2,
+    orbit: 0, ox: 0, oy: 1, oz: 0,
+  }));
+  const ext = 16.4 * 2;
   return {
     pts,
     polys,
     links: [],
-    rot: [0.18, 0.4, -0.08],
-    spin: 0.02,
+    // piano degli anelli inclinato verso chi guarda e ruotato in diagonale
+    rot: [0.38, 0, -0.32],
+    spin: 0,
     // effetti del motore (vedi engine.js): entrata a esplosione, apertura col cursore e inclinazione,
-    // pezzi che si agganciano al nucleo, bagliore, nebbia più stretta, scie, srotolamento con lo scroll
+    // pezzi che si agganciano al pianeta, bagliore, nebbia, scie, srotolamento con lo scroll
     intro: true,
     open: 5.5,
-    tilt: 0.22,
-    dock: { every: 3.2, core: 3.2 },
-    glow: 0.36,
-    glowSize: 18,
-    fog: [37, 60],
+    tilt: 0.18,
+    dock: { every: 3.2, core: PR },
+    glow: 0.32,
+    glowSize: 20,
+    fog: [37, 64],
     trails: true,
     unwind: true,
     lift: 2.4,
     liftDir: [0, 1, 0],
-    // desktop: ingombro dichiarato più piccolo degli anelli, così il nucleo resta grande e gli anelli
-    // escono dal riquadro. Mobile: ingombro vero, così gli anelli restano tra l'header e il saluto.
-    bounds: mobile ? { w: ext * 0.76, h: ext * 0.76, d: 1 } : { w: ext * 0.62, h: ext * 0.62, d: 1 },
+    bounds: mobile ? { w: ext * 0.98, h: ext * 0.5, d: 1 } : { w: ext * 1.02, h: ext * 0.55, d: 1 },
   };
 }
 
@@ -485,7 +501,7 @@ export function withCore(shape, { mobile = false, size = 0.22, ring = 0.92, seed
   const b = shape.bounds;
   const R = Math.max(b.w, b.h) / 2;
   const c = (R * size) / 5;
-  const polys = core({ mobile }).polys.slice(0, mobile ? 5 : 9)
+  const polys = corePolys({ mobile }).slice(0, mobile ? 5 : 9)
     .map((p) => ({ ...p, x: p.x * c, y: p.y * c, z: p.z * c, s: p.s * c }));
   const pts = [...shape.pts];
   if (ring > 0) {
@@ -509,6 +525,44 @@ export function withCore(shape, { mobile = false, size = 0.22, ring = 0.92, seed
     });
   }
   return { ...shape, pts, polys, glow: shape.glow ?? 0.24, glowSize: shape.glowSize ?? R * 1.1, open: shape.open ?? R * 0.3 };
+}
+
+/* ------------------------------------------------------------------ */
+/* Contatti, il cancello: anelli larghi e piatti di cubi che girano    */
+/* intorno al pannello dei contatti, un piccolo nucleo al centro e il  */
+/* cubo blu che lampeggia sopra.                                       */
+/* ------------------------------------------------------------------ */
+export function gate({ mobile = false, seed = 29 } = {}) {
+  const r = rng(seed);
+  const pts = [];
+  // [raggio, inclinazione su x, su z, velocità, dimensione dei cubi, altezza]
+  const rings = [
+    [15, 0.1, 0.05, 0.05, 0.95, 1.2],
+    [19, -0.06, -0.08, -0.035, 1.1, -0.6],
+    [23, 0.14, 0.04, 0.025, 1.25, 0.4],
+  ].slice(0, mobile ? 2 : 3);
+  rings.forEach(([R, tx, tz, w, cs, h], gi) => {
+    const cx = Math.cos(tx), sx = Math.sin(tx), cz = Math.cos(tz), sz = Math.sin(tz);
+    const rot = (x, y, z) => { const y1 = y * cx - z * sx, z1 = y * sx + z * cx; return [x * cz - y1 * sz, x * sz + y1 * cz, z1]; };
+    const axis = rot(0, 1, 0);
+    const size = mobile ? cs * 1.3 : cs;
+    const n = Math.floor((Math.PI * 2 * R) / (size * 1.25));
+    const dash = 14 + Math.floor(r() * 10), gap = 2 + Math.floor(r() * 3);
+    for (let k = 0; k < n; k++) {
+      if (k % (dash + gap) >= dash) continue;
+      const a = (k / n) * Math.PI * 2;
+      // due file di cubi affiancate, come un nastro
+      for (const off of [0, size * 1.05]) {
+        const [x, y, z] = rot(Math.cos(a) * (R + off), h, Math.sin(a) * (R + off));
+        const p = P(x, y, z, size * (0.85 + r() * 0.2), 0.9, -1, 0.2 + gi * 0.2 + (k / n) * 0.3);
+        p.orbit = [axis[0], axis[1], axis[2], w];
+        pts.push(p);
+      }
+    }
+  });
+  pts.push(P(0, 9, 0, 3, 2, -1, 1));
+  const polys = corePolys({ mobile }).slice(0, mobile ? 4 : 7).map((p) => ({ ...p, x: p.x * 0.8, y: p.y * 0.8 + 2, z: p.z * 0.8, s: p.s * 0.8 }));
+  return { pts, polys, links: [], rot: [0.32, 0, -0.06], spin: 0, lift: 3, liftDir: [0, 1, 0], blink: true, tilt: 0.15, glow: 0.28, glowSize: 26, open: 6, collapse: true, bounds: { w: 50, h: 22, d: 1 } };
 }
 
 /* ------------------------------------------------------------------ */

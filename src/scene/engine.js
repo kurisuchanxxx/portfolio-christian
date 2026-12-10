@@ -283,7 +283,7 @@ export function createEngine(canvas, opts) {
     uTime: { value: 0 }, uGlitch: { value: 0 }, uWobble: { value: 1 },
     uMouse: { value: new Vector3(999, 999, 0) }, uMouseAmt: { value: 0 }, uMouseR: { value: 4 },
     uHover: { value: -1 }, uHoverAmt: { value: 0 }, uBlink: { value: 0 },
-    uBg: { value: new Color('#e3e7ec') }, uAccent: { value: new Color('#2a44e8') },
+    uBg: { value: new Color('#d4d7dc') }, uAccent: { value: new Color('#2a44e8') },
     uFogNear: { value: FOG[0] }, uFogFar: { value: FOG[1] }, uAlpha: { value: 1 },
     uOrbitT: { value: 0 }, uLag: { value: 0 }, uUnwind: { value: 0 }, uUnit: { value: 1 }, uEaseOut: { value: 0 },
     uDown: { value: new Vector3(0, -1, 0) }, uGhost: { value: 1 }, uGhostScale: { value: 1 },
