@@ -21,6 +21,9 @@ roles:
     it: tech lead
   - en: AI enthusiast
     it: appassionato di AI
+  - en: tattooer
+    it: tatuatore
+  # Aggiungi qui altri ruoli: ruotano nell'ordine in cui li scrivi.
 
 # La frase dell'hero.
 intro:
