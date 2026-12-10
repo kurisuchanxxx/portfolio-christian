@@ -294,10 +294,17 @@ export function number({ mobile = false, data = {}, seed = 3 } = {}) {
       const cx = k % 10, cy = Math.floor(k / 10);
       const x = (cx - 4.5) * 1.1, y = (cy - 4.5) * 1.1;
       // la parte "risparmiata" è quella in alto, che se ne va
-      if (k >= 100 - keep) pts.push(P(x + (r() - 0.5) * 2, y + 3 + r() * 7, (r() - 0.5) * 4, 0.3 + r() * 0.3, 0.22, -1, 0.3 + r() * 0.7));
+      if (k >= 100 - keep) pts.push(P(x + (r() - 0.5) * 2, y + 2 + r() * 4, (r() - 0.5) * 3, 0.35 + r() * 0.3, 0.4, -1, 0.3 + r() * 0.7));
       else pts.push(P(x, y, 0, 0.92, 1, -1, cy / 10));
     }
-    return { ...finish(pts, { rot: [0.32, -0.5, 0], spin: 0.05, lift: 2, tilt: 0.2 }), links };
+    // l'ingombro è la griglia intera: i cubi che salgono possono uscirne un po'
+    const out = finish(pts, { rot: [0.32, -0.5, 0], spin: 0.05, lift: 2, tilt: 0.2 });
+    out.bounds = { w: 11, h: 13, d: 1 };
+    // centro sulla griglia che resta, non sui cubi che salgono
+    const grid = out.pts.filter((p) => p.s > 0.9);
+    const gy = grid.reduce((a, p) => a + p.y, 0) / Math.max(1, grid.length) + 1.2;
+    for (const p of out.pts) p.y -= gy;
+    return { ...out, links };
   }
   if (data.kind === 'funnel') {
     const a = Math.round(data.n / unit), b = Math.max(1, Math.round(data.to / unit));
