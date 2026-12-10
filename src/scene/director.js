@@ -19,7 +19,7 @@ const SHAPES = {
  */
 const LAYOUT = {
   desktop: { hero: [0.2, 0.0, 0.42, 0.62], default: [0.2, 0, 0.4, 0.5] },
-  mobile: { hero: [0, 0.2, 0.78, 0.36], default: [0, 0.2, 0.8, 0.34] },
+  mobile: { hero: [0, 0.135, 1, 0.37], default: [0, 0.2, 0.8, 0.34] },
 };
 
 export function createDirector({ engine, ScrollTrigger, log }) {

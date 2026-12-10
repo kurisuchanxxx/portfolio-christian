@@ -185,8 +185,9 @@ export function core({ mobile = false, seed = 11 } = {}) {
     spin: 0.02,
     lift: 2.4,
     liftDir: [0, 1, 0],
-    // ingombro dichiarato più piccolo degli anelli: il nucleo resta grande e gli anelli escono dal riquadro
-    bounds: { w: ext * 0.62, h: ext * 0.62, d: 1 },
+    // desktop: ingombro dichiarato più piccolo degli anelli, così il nucleo resta grande e gli anelli
+    // escono dal riquadro. Mobile: ingombro vero, così gli anelli restano tra l'header e il saluto.
+    bounds: mobile ? { w: ext * 0.76, h: ext * 0.76, d: 1 } : { w: ext * 0.62, h: ext * 0.62, d: 1 },
   };
 }
 
