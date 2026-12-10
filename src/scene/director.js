@@ -10,7 +10,7 @@ const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
 
 /** Forme per sezione: nome del data-scene → funzione che restituisce la forma. */
 const SHAPES = {
-  hero: ({ mobile }) => ({ ...S.block({ side: mobile ? 9 : 12 }), mouse: 1 }),
+  hero: ({ mobile }) => ({ ...S.core({ mobile }), mouse: 0.6 }),
 };
 
 /**

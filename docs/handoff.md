@@ -72,7 +72,8 @@ npm run test:pdf        # /cv in PDF A4
   - repulsione del mouse e parallasse;
   - evidenziazione per gruppi, pronta per un uso futuro.
 - **Regia** (`src/scene/director.js`). Associa ogni sezione (`data-scene`) a una forma tramite `SHAPES` e a una posizione tramite `LAYOUT`.
-- **Hero.** Il blocco grezzo: un cubo di cubi dentro il contorno a linee del blocco finito, con il cubo in costruzione in accento e una linea che lo porta al suo posto. Ruota piano e si apre al passaggio del mouse.
+- **Hero.** Il nucleo in orbita (`core` in `shapes.js`): al centro un gruppo di poliedri in vetro (tetraedri, ottaedri, icosaedri, dodecaedri) mescolati a qualche cubo, ognuno che gira sul proprio asse; intorno quattro anelli inclinati di cubi che scorrono di continuo lungo la loro orbita, con dei vuoti perché il movimento si veda. Il cubo blu è il pezzo in arrivo e viaggia su uno degli anelli. Su mobile gli anelli sono tre e i poliedri nove. Il blocco grezzo della prima versione resta in `shapes.js` (`block`), non usato, se serve per un'altra sezione.
+- **Motore.** Ogni cubo può avere un'orbita (`orbit: [asse x, y, z, velocità]`) e ogni forma può chiedere dei poliedri (`polys`): il formato è descritto in testa a `shapes.js`. I poliedri crescono con la forma che li chiede e spariscono quando la sezione cambia.
 - **Altre sezioni.** Senza forma: i cubi vanno nella forma di riposo, come polvere nella nebbia.
 - **Livelli.** Desktop con 3.000 cubi, mobile con 900.
 - **Quando la scena si spegne.** Senza WebGL2, con il risparmio dati attivo, con poca memoria o CPU, o se resta sotto i 30 fps per circa due secondi. In tutti questi casi il sito resta completo.
@@ -108,8 +109,9 @@ npm run test:pdf        # /cv in PDF A4
 - **Gruppo "Sales" nello stack.** Contiene Apollo.io e LinkedIn, presi dall'esperienza in Ctrl Studio.
 - **Sezioni fissate.** Sono manifesto, numeri ed esperienza, con circa 72 svh di scroll per passo. Su mobile il manifesto mostra un paragrafo alla volta.
 - **Hero:**
-  - un blocco di 12³ cubi su desktop e 9³ su mobile (solo il guscio più un 10% di interno);
-  - rotazione lenta e contorno a linee;
+  - 14 poliedri e 4 anelli su desktop, 9 poliedri e 3 anelli su mobile (circa 300 cubi in forma);
+  - velocità e inclinazioni degli anelli, dimensioni del nucleo: tutto in `core()` in `shapes.js`;
+  - le misure di Lighthouse qui sotto sono della prima versione dell'hero, con il blocco: vanno rifatte;
   - sotto il saluto i ruoli ruotano dalla lista in `profile.yaml`, partendo sempre dal primo.
 - **Avvio della scena.** Parte dopo il contenuto, quando il browser è libero, su tutti i dispositivi. Misure su mobile nel mio ambiente (CPU lenta e WebGL emulato in software, quindi stime pessimistiche):
   - **99** in performance senza scena, perché qui la macchina ha meno di 3 core e la scena si spegne da sola;

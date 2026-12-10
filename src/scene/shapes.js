@@ -1,7 +1,8 @@
 // Generatori delle forme. Codice puro, senza DOM, così si possono usare anche fuori dal browser
 // (per esempio per generare illustrazioni statiche al build).
 //
-// In questa base c'è solo la forma dell'hero (block) e la forma di riposo (idle).
+// In questa base c'è la forma dell'hero (core), il blocco grezzo (block, oggi non usato) e la forma
+// di riposo (idle).
 // Le forme delle altre sezioni si aggiungono qui e si registrano in director.js (SHAPES).
 //
 // Ogni forma restituisce cubi in "unità forma" (un cubo nominale = 1):
@@ -11,6 +12,10 @@
 //   rot:   [x, y, z]                   orientamento della forma
 //   spin:  rad/s                       rotazione lenta continua (0 = ferma)
 //   lift:  altezza dell'arco durante il volo, liftDir: direzione dell'arco
+//
+// Un cubo può avere orbit: [ax, ay, az, velocità]: scorre di continuo intorno all'asse che passa per il
+// centro della forma (che quindi deve stare in 0,0,0). Una forma può avere polys: poliedri in vetro,
+//   [{ type: 'tetra'|'octa'|'ico'|'dodeca', x, y, z, s, o, spin, ax, ay, az, orbit, ox, oy, oz, rx, ry, rz, ang }]
 
 export function rng(seed = 1) {
   let a = seed >>> 0;
@@ -103,6 +108,86 @@ export function block({ side = 12, seed = 7 } = {}) {
   links.push([pts.indexOf(accent), corners[7]]);
   orderBy(pts, (p) => p.y * 10 + p.x * 0.3 + p.z * 0.2 + (p.e === 2 ? 1e5 : 0));
   return { ...finish(pts, { rot: [0.46, 0.68, 0], spin: 0.045, lift: 3 }), links };
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero: il nucleo. Poliedri diversi e qualche cubo stretti insieme,  */
+/* e intorno anelli di cubi che scorrono su orbite inclinate: i pezzi */
+/* arrivano e girano intorno a quello che si sta costruendo. Il cubo  */
+/* blu è il pezzo in arrivo, su uno degli anelli.                     */
+/* ------------------------------------------------------------------ */
+export function core({ mobile = false, seed = 11 } = {}) {
+  const r = rng(seed);
+  const pts = [];
+  const polys = [];
+  const types = ['ico', 'octa', 'tetra', 'dodeca', 'tetra', 'octa', 'ico', 'tetra', 'octa', 'dodeca', 'tetra', 'ico', 'octa', 'tetra'];
+  const nPoly = mobile ? 9 : types.length;
+  // nucleo: punti su un guscio irregolare, i più grandi vicino al centro
+  for (let i = 0; i < nPoly; i++) {
+    const u = r() * 2 - 1, th = r() * Math.PI * 2;
+    const rad = i === 0 ? 0 : 2.2 + r() * 2.6;
+    const q = Math.sqrt(1 - u * u);
+    polys.push({
+      type: types[i],
+      x: Math.cos(th) * q * rad, y: u * rad * 0.9, z: Math.sin(th) * q * rad,
+      s: i === 0 ? 5.2 : 2.2 + r() * 2.4,
+      o: i / nPoly,
+      spin: (0.08 + r() * 0.18) * (r() < 0.5 ? -1 : 1),
+      ax: r() - 0.5, ay: 1, az: r() - 0.5,
+      rx: r() - 0.5, ry: r() - 0.5, rz: r() - 0.5, ang: r() * Math.PI * 2,
+      orbit: 0.05 + r() * 0.04, ox: 0.15, oy: 1, oz: 0.1,
+    });
+  }
+  // qualche cubo dentro il nucleo
+  for (let i = 0; i < (mobile ? 10 : 18); i++) {
+    const u = r() * 2 - 1, th = r() * Math.PI * 2, rad = 2.6 + r() * 2.6, q = Math.sqrt(1 - u * u);
+    pts.push(P(Math.cos(th) * q * rad, u * rad, Math.sin(th) * q * rad, 0.9 + r() * 1.1, 1, -1, r() * 0.3));
+  }
+  // anelli: raggio, inclinazione (intorno a x e a z), velocità, dimensione dei cubi, enfasi
+  const rings = [
+    { R: 8.2, tx: 1.15, tz: 0.35, w: 0.16, s: 0.62, e: 1 },
+    { R: 10.6, tx: 0.42, tz: -0.62, w: -0.11, s: 0.72, e: 1, accent: true },
+    { R: 13.2, tx: 1.38, tz: -0.18, w: 0.075, s: 0.82, e: 0.85 },
+    { R: 16.2, tx: 0.86, tz: 0.78, w: -0.055, s: 0.95, e: 0.6 },
+  ];
+  const use = mobile ? rings.slice(0, 3) : rings;
+  use.forEach((g, gi) => {
+    // asse dell'anello: y ruotato di tx intorno a x, poi di tz intorno a z
+    const cx = Math.cos(g.tx), sx = Math.sin(g.tx), cz = Math.cos(g.tz), sz = Math.sin(g.tz);
+    const rotP = (x, y, z) => {
+      const y1 = y * cx - z * sx, z1 = y * sx + z * cx;
+      return [x * cz - y1 * sz, x * sz + y1 * cz, z1];
+    };
+    const axis = rotP(0, 1, 0);
+    const step = g.s * 1.45;
+    const n = Math.floor((Math.PI * 2 * g.R) / step);
+    // tratti pieni e vuoti, così lo scorrimento si vede
+    const dash = 9 + Math.floor(r() * 10), gap = 2 + Math.floor(r() * 4);
+    let accentDone = !g.accent;
+    for (let k = 0; k < n; k++) {
+      if (k % (dash + gap) >= dash) continue;
+      const a = (k / n) * Math.PI * 2;
+      const [x, y, z] = rotP(Math.cos(a) * g.R, 0, Math.sin(a) * g.R);
+      const p = P(x, y, z, g.s, g.e, -1, 0.35 + gi * 0.15 + (k / n) * 0.15);
+      if (!accentDone && k % (dash + gap) === Math.floor(dash / 2) && k > n * 0.55) {
+        p.e = 2; p.s = g.s * 1.25; accentDone = true;
+      }
+      p.orbit = [axis[0], axis[1], axis[2], g.w];
+      pts.push(p);
+    }
+  });
+  const ext = (use.at(-1).R + 1) * 2;
+  return {
+    pts,
+    polys,
+    links: [],
+    rot: [0.18, 0.4, -0.08],
+    spin: 0.02,
+    lift: 2.4,
+    liftDir: [0, 1, 0],
+    // ingombro dichiarato più piccolo degli anelli: il nucleo resta grande e gli anelli escono dal riquadro
+    bounds: { w: ext * 0.62, h: ext * 0.62, d: 1 },
+  };
 }
 
 /* ------------------------------------------------------------------ */

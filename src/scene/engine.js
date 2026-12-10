@@ -1,8 +1,12 @@
 // Motore della scena: un unico InstancedMesh di cubi in vetro satinato, linee sottili che li collegano,
 // il morph in GPU tra le forme e il disturbo a righe durante le transizioni.
+// I cubi possono scorrere lungo un'orbita (aOrbit: asse e velocità), e un piccolo strato di poliedri
+// (tetraedri, ottaedri, icosaedri, dodecaedri) compare dove la forma li chiede (shape.polys).
 // Non sa nulla delle sezioni: riceve forme e posizioni dalla regia (director.js).
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, BoxGeometry, InstancedBufferGeometry,
+  TetrahedronGeometry, OctahedronGeometry, IcosahedronGeometry, DodecahedronGeometry, EdgesGeometry,
+  LineBasicMaterial, Quaternion,
   InstancedBufferAttribute, BufferGeometry, BufferAttribute, ShaderMaterial, Mesh, LineSegments,
   Vector3, Vector2, Plane, Raycaster, Color, CustomBlending, OneFactor, OneMinusSrcAlphaFactor,
 } from 'three';
@@ -11,17 +15,31 @@ const COMMON = /* glsl */ `
   attribute vec4 aFrom;
   attribute vec4 aTo;
   attribute vec4 aMeta;   // ritardo, casuale, enfasi di partenza, enfasi di arrivo
+  attribute vec4 aOrbit;  // asse dell'orbita (xyz) e velocità in rad/s (w); asse nullo = fermo
   uniform float uProgress, uDur, uLift, uTime, uGlitch, uWobble, uMouseAmt, uMouseR;
   uniform vec3 uLiftDir, uMouse;
 
   float hash(float n) { return fract(sin(n) * 43758.5453123); }
   float easeIO(float t) { return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0; }
 
+  mat3 rotAxis(vec3 a, float ang) {
+    float s = sin(ang), c = cos(ang), oc = 1.0 - c;
+    return mat3(oc*a.x*a.x + c, oc*a.x*a.y + a.z*s, oc*a.z*a.x - a.y*s,
+                oc*a.x*a.y - a.z*s, oc*a.y*a.y + c, oc*a.y*a.z + a.x*s,
+                oc*a.z*a.x + a.y*s, oc*a.y*a.z - a.x*s, oc*a.z*a.z + c);
+  }
+  // rotazione dell'orbita al tempo corrente (identità se il cubo non orbita)
+  mat3 orbitR() {
+    float l = length(aOrbit.xyz);
+    if (l < 0.5) return mat3(1.0);
+    return rotAxis(aOrbit.xyz / l, aOrbit.w * uTime);
+  }
+
   float cubeP() { return clamp((uProgress - aMeta.x * (1.0 - uDur)) / uDur, 0.0, 1.0); }
 
   vec3 cubeCenter(float p) {
     float e = easeIO(p);
-    vec3 c = mix(aFrom.xyz, aTo.xyz, e) + uLiftDir * sin(p * 3.14159) * uLift * (0.55 + 0.45 * aMeta.y);
+    vec3 c = mix(aFrom.xyz, orbitR() * aTo.xyz, e) + uLiftDir * sin(p * 3.14159) * uLift * (0.55 + 0.45 * aMeta.y);
     float r = aMeta.y;
     float em = mix(aMeta.z, aMeta.w, e);
     float drift = 0.05 + 0.05 * r + step(em, 0.5) * 0.35;
@@ -49,13 +67,6 @@ const CUBE_VERT = /* glsl */ `
   varying vec3 vV;
   varying float vE;
 
-  mat3 rotAxis(vec3 a, float ang) {
-    float s = sin(ang), c = cos(ang), oc = 1.0 - c;
-    return mat3(oc*a.x*a.x + c, oc*a.x*a.y + a.z*s, oc*a.z*a.x - a.y*s,
-                oc*a.x*a.y - a.z*s, oc*a.y*a.y + c, oc*a.y*a.z + a.x*s,
-                oc*a.z*a.x + a.y*s, oc*a.y*a.z - a.x*s, oc*a.z*a.z + c);
-  }
-
   void main() {
     float p = cubeP();
     vec3 c = cubeCenter(p);
@@ -67,7 +78,8 @@ const CUBE_VERT = /* glsl */ `
     em += hl * 0.35;
     float r = aMeta.y;
     float ang = sin(p * 3.14159) * (r - 0.5) * 5.0;
-    mat3 R = rotAxis(normalize(vec3(r - 0.5, 0.6, hash(r * 91.0) - 0.5)), ang);
+    // il cubo in orbita gira con la sua traiettoria, così resta allineato alla curva
+    mat3 R = (e > 0.0 ? orbitR() : mat3(1.0)) * rotAxis(normalize(vec3(r - 0.5, 0.6, hash(r * 91.0) - 0.5)), ang);
     vec4 mv = modelViewMatrix * vec4(c + R * position * s, 1.0);
     gl_Position = glitch(projectionMatrix * mv);
     vN = normalize(normalMatrix * (R * normal));
@@ -132,6 +144,45 @@ const LINK_FRAG = /* glsl */ `
   }
 `;
 
+// Poliedri: stesso vetro satinato dei cubi, faccette piatte, spigoli disegnati a parte.
+const POLY_VERT = /* glsl */ `
+  varying vec3 vN;
+  varying vec3 vV;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mv;
+    vN = normalize(normalMatrix * normal);
+    vV = mv.xyz;
+  }
+`;
+const POLY_FRAG = /* glsl */ `
+  uniform vec3 uBg;
+  uniform float uFogNear, uFogFar, uA;
+  varying vec3 vN;
+  varying vec3 vV;
+  void main() {
+    vec3 n = normalize(vN);
+    vec3 v = normalize(-vV);
+    float up = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
+    vec3 col = mix(vec3(0.6, 0.64, 0.7), vec3(0.8, 0.83, 0.87), smoothstep(0.0, 0.6, up));
+    col = mix(col, vec3(1.0), smoothstep(0.6, 1.0, up));
+    col += clamp(dot(n, normalize(vec3(-0.45, 0.75, 0.5))), 0.0, 1.0) * 0.07;
+    float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
+    float alpha = (0.6 + fres * 0.3) * uA;
+    float fog = smoothstep(uFogNear, uFogFar, -vV.z);
+    col = mix(col, uBg, fog * 0.8);
+    alpha *= 1.0 - fog * 0.78;
+    gl_FragColor = vec4(col * alpha, alpha);
+  }
+`;
+const POLY_GEOS = {
+  tetra: () => new TetrahedronGeometry(0.62),
+  octa: () => new OctahedronGeometry(0.56),
+  ico: () => new IcosahedronGeometry(0.52),
+  dodeca: () => new DodecahedronGeometry(0.52),
+};
+const MAX_POLYS = 20;
+
 const premult = { transparent: true, depthWrite: false, depthTest: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, premultipliedAlpha: true };
 const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -175,6 +226,8 @@ export function createEngine(canvas, opts) {
   const aTo = new InstancedBufferAttribute(new Float32Array(N * 4), 4);
   const aMeta = new InstancedBufferAttribute(new Float32Array(N * 4), 4);
   const aGroup = new InstancedBufferAttribute(new Float32Array(N * 2).fill(-1), 2);
+  const aOrbit = new InstancedBufferAttribute(new Float32Array(N * 4), 4);
+  geo.setAttribute('aOrbit', aOrbit);
   geo.setAttribute('aFrom', aFrom);
   geo.setAttribute('aTo', aTo);
   geo.setAttribute('aMeta', aMeta);
@@ -204,6 +257,7 @@ export function createEngine(canvas, opts) {
     g.setAttribute('aFrom', new BufferAttribute(new Float32Array(n * 4), 4));
     g.setAttribute('aTo', new BufferAttribute(new Float32Array(n * 4), 4));
     g.setAttribute('aMeta', new BufferAttribute(new Float32Array(n * 4), 4));
+    g.setAttribute('aOrbit', new BufferAttribute(new Float32Array(n * 4), 4));
     g.setAttribute('aFade', new BufferAttribute(new Float32Array(n), 1));
     g.setDrawRange(0, 0);
     const u = { ...U, uProgress: { value: 1 }, uDur: { value: 0.42 }, uLift: { value: 2 }, uLiftDir: { value: new Vector3(0, 1, 0) }, uLinkAlpha: { value: 0 } };
@@ -215,6 +269,73 @@ export function createEngine(canvas, opts) {
   }
   let linksIn = makeLinks();
   let linksOut = makeLinks();
+
+  // ---- poliedri: un piccolo gruppo di mesh riusate, che crescono e spariscono tra le forme
+  const polyGeo = {};
+  const polys = [];
+  function polyFor(type) {
+    let p = polys.find((q) => q.type === type && !q.taken);
+    if (!p && polys.length < MAX_POLYS) {
+      polyGeo[type] ??= POLY_GEOS[type]();
+      const mat = new ShaderMaterial({
+        uniforms: { uBg: U.uBg, uFogNear: U.uFogNear, uFogFar: U.uFogFar, uA: { value: 0 } },
+        vertexShader: POLY_VERT, fragmentShader: POLY_FRAG, ...premult,
+      });
+      const mesh = new Mesh(polyGeo[type], mat);
+      const edges = new LineSegments(new EdgesGeometry(polyGeo[type]), new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+      mesh.add(edges);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 2;
+      mesh.visible = false;
+      rig.add(mesh);
+      p = { type, mesh, edges, s: 0, target: null, base: new Vector3(), q: new Quaternion(), axis: new Vector3(0, 1, 0), speed: 0, orbit: new Vector3(0, 1, 0), orbitSpeed: 0, delay: 0 };
+      polys.push(p);
+    }
+    if (p) p.taken = true;
+    return p;
+  }
+  const tmpQ = new Quaternion();
+  const tmpA = new Vector3();
+  function updatePolys(dt) {
+    for (const p of polys) {
+      const show = p.target && tr.t >= p.delay;
+      const ts = show ? p.target.s : 0;
+      p.s = damp(p.s, ts, show ? 2.2 : 4, dt);
+      if (p.s < 0.002 && !show) { p.mesh.visible = false; continue; }
+      p.mesh.visible = true;
+      if (p.target) {
+        // orbita lenta intorno al nucleo e rotazione sul proprio asse
+        tmpA.copy(p.base).applyAxisAngle(p.orbit, U.uTime.value * p.orbitSpeed);
+        p.mesh.position.lerp(tmpA, 1 - Math.exp(-3 * dt));
+      }
+      tmpQ.setFromAxisAngle(p.axis, p.speed * dt);
+      p.q.premultiply(tmpQ);
+      p.mesh.quaternion.copy(p.q);
+      p.mesh.scale.setScalar(Math.max(1e-4, p.s));
+      const a = p.target ? Math.min(1, p.s / Math.max(1e-3, p.target.s)) : p.s;
+      p.mesh.material.uniforms.uA.value = a;
+      p.edges.material.opacity = 0.8 * a;
+    }
+  }
+  function setPolys(list = [], f) {
+    for (const p of polys) { p.taken = false; p.target = null; }
+    for (const d of list.slice(0, MAX_POLYS)) {
+      const p = polyFor(d.type);
+      if (!p) continue;
+      p.target = { s: d.s * f };
+      p.base.set(d.x * f, d.y * f, d.z * f);
+      if (!p.mesh.visible) {
+        // entra dal centro della forma, già nella sua rotazione
+        p.mesh.position.set(0, 0, 0);
+        p.q.setFromAxisAngle(tmpA.set(d.rx ?? 0, d.ry ?? 1, d.rz ?? 0).normalize(), d.ang ?? 0);
+      }
+      p.axis.set(d.ax ?? 0.3, d.ay ?? 1, d.az ?? 0.2).normalize();
+      p.speed = d.spin ?? 0.2;
+      p.orbit.set(d.ox ?? 0, d.oy ?? 1, d.oz ?? 0).normalize();
+      p.orbitSpeed = d.orbit ?? 0;
+      p.delay = (d.o ?? 0.5) * 0.7;
+    }
+  }
 
   // ---- transizione corrente
   const tr = { t: 1, dur: 1, active: false, glitch: 0 };
@@ -230,9 +351,20 @@ export function createEngine(canvas, opts) {
     const e = easeIO(p);
     const lift = Math.sin(p * Math.PI) * U.uLift.value * (0.55 + 0.45 * r);
     const L = U.uLiftDir.value;
-    out[0] = aFrom.array[k] + (aTo.array[k] - aFrom.array[k]) * e + L.x * lift;
-    out[1] = aFrom.array[k + 1] + (aTo.array[k + 1] - aFrom.array[k + 1]) * e + L.y * lift;
-    out[2] = aFrom.array[k + 2] + (aTo.array[k + 2] - aFrom.array[k + 2]) * e + L.z * lift;
+    let tx = aTo.array[k], ty = aTo.array[k + 1], tz = aTo.array[k + 2];
+    const ox = aOrbit.array[k], oy = aOrbit.array[k + 1], oz = aOrbit.array[k + 2];
+    const ol = Math.hypot(ox, oy, oz);
+    if (ol > 0.5) {
+      // stessa rotazione dello shader (Rodrigues), per ripartire da dove il cubo si trova davvero
+      const ax = ox / ol, ay = oy / ol, az = oz / ol;
+      const ang = aOrbit.array[k + 3] * U.uTime.value, c = Math.cos(ang), s = Math.sin(ang);
+      const dot = ax * tx + ay * ty + az * tz;
+      const cx = ay * tz - az * ty, cy = az * tx - ax * tz, cz = ax * ty - ay * tx;
+      [tx, ty, tz] = [tx * c + cx * s + ax * dot * (1 - c), ty * c + cy * s + ay * dot * (1 - c), tz * c + cz * s + az * dot * (1 - c)];
+    }
+    out[0] = aFrom.array[k] + (tx - aFrom.array[k]) * e + L.x * lift;
+    out[1] = aFrom.array[k + 1] + (ty - aFrom.array[k + 1]) * e + L.y * lift;
+    out[2] = aFrom.array[k + 2] + (tz - aFrom.array[k + 2]) * e + L.z * lift;
     out[3] = aFrom.array[k + 3] + (aTo.array[k + 3] - aFrom.array[k + 3]) * e;
     out[4] = aMeta.array[k + 2] + (aMeta.array[k + 3] - aMeta.array[k + 2]) * e;
   }
@@ -275,6 +407,7 @@ export function createEngine(canvas, opts) {
       aMeta.array[k + 3] = p.e;
       aGroup.array[i * 2] = aGroup.array[i * 2 + 1];
       aGroup.array[i * 2 + 1] = p.g ?? -1;
+      if (p.orbit) aOrbit.array.set(p.orbit, k); else aOrbit.array.fill(0, k, k + 4);
     }
     const dustW = view.W * 0.75, dustH = view.H * 0.75;
     for (const i of rest) {
@@ -293,8 +426,10 @@ export function createEngine(canvas, opts) {
       aMeta.array[k] = rand[i] * 0.6;
       aMeta.array[k + 2] = cur[i * 5 + 4];
       aGroup.array[i * 2 + 1] = -1;
+      aOrbit.array.fill(0, k, k + 4);
     }
-    aFrom.needsUpdate = aTo.needsUpdate = aMeta.needsUpdate = aGroup.needsUpdate = true;
+    aFrom.needsUpdate = aTo.needsUpdate = aMeta.needsUpdate = aGroup.needsUpdate = aOrbit.needsUpdate = true;
+    setPolys(shape.polys, f);
 
     // linee: le vecchie sfumano, le nuove entrano a fine transizione
     [linksIn, linksOut] = [linksOut, linksIn];
@@ -309,13 +444,14 @@ export function createEngine(canvas, opts) {
         lg.attributes.aFrom.array.set(aFrom.array.subarray(i * 4, i * 4 + 4), v * 4);
         lg.attributes.aTo.array.set(aTo.array.subarray(i * 4, i * 4 + 4), v * 4);
         lg.attributes.aMeta.array.set(aMeta.array.subarray(i * 4, i * 4 + 4), v * 4);
+        lg.attributes.aOrbit.array.set(aOrbit.array.subarray(i * 4, i * 4 + 4), v * 4);
         lg.attributes.aFade.array[v] = 1;
         v++;
       }
       if (v % 2) v--; // mai mezze linee
     }
     lg.setDrawRange(0, v);
-    for (const name of ['aFrom', 'aTo', 'aMeta', 'aFade']) lg.attributes[name].needsUpdate = true;
+    for (const name of ['aFrom', 'aTo', 'aMeta', 'aOrbit', 'aFade']) lg.attributes[name].needsUpdate = true;
     const lu = linksIn.material.uniforms;
     lu.uProgress.value = 0; lu.uDur.value = dur; lu.uLift.value = shape.lift ?? 2;
     lu.uLiftDir.value.fromArray(shape.liftDir ?? [0, 1, 0]);
@@ -431,6 +567,7 @@ export function createEngine(canvas, opts) {
     U.uMouseR.value = view.H * 0.14;
     U.uHoverAmt.value = damp(U.uHoverAmt.value, U.uHover.value >= 0 ? 1 : 0, 6, dt);
 
+    updatePolys(dt);
     renderer.render(scene, camera);
     onFrame({ toScreen, view, shape: shapeNow, layout });
 
@@ -462,6 +599,8 @@ export function createEngine(canvas, opts) {
     window.removeEventListener('pointermove', onPointer);
     geo.dispose(); cubeMat.dispose();
     linksIn.geometry.dispose(); linksOut.geometry.dispose();
+    for (const p of polys) { p.mesh.material.dispose(); p.edges.geometry.dispose(); p.edges.material.dispose(); }
+    for (const g of Object.values(polyGeo)) g.dispose();
     renderer.dispose();
   }
 
