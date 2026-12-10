@@ -64,6 +64,16 @@ export function createDirector({ engine, ScrollTrigger, log }) {
     sections = [...document.querySelectorAll('[data-scene]')];
     for (const el of sections) {
       const name = el.dataset.scene;
+      if (name === 'hero') {
+        // uscendo dall'hero le orbite si srotolano verso il basso, legate allo scroll: tornando su si riavvolgono
+        triggers.push(ScrollTrigger.create({
+          trigger: el,
+          start: 'top top',
+          end: 'bottom 55%',
+          onUpdate: (self) => engine.setUnwind(self.progress),
+          onRefresh: (self) => engine.setUnwind(self.progress),
+        }));
+      }
       triggers.push(ScrollTrigger.create({
         trigger: el,
         start: name === 'hero' ? 'top top' : 'top 55%',

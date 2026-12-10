@@ -13,7 +13,8 @@
 //   spin:  rad/s                       rotazione lenta continua (0 = ferma)
 //   lift:  altezza dell'arco durante il volo, liftDir: direzione dell'arco
 //
-// Un cubo può avere orbit: [ax, ay, az, velocità]: scorre di continuo intorno all'asse che passa per il
+// Effetti per forma (opzionali, li applica engine.js): intro, open, tilt, dock, glow, glowSize, fog, trails, unwind.
+// Un cubo può avere orbit: [ax, ay, az, velocità] e param (0..1, posizione lungo l'anello, per lo srotolamento): scorre di continuo intorno all'asse che passa per il
 // centro della forma (che quindi deve stare in 0,0,0). Una forma può avere polys: poliedri in vetro,
 //   [{ type: 'tetra'|'octa'|'ico'|'dodeca', x, y, z, s, o, spin, ax, ay, az, orbit, ox, oy, oz, rx, ry, rz, ang }]
 
@@ -173,6 +174,7 @@ export function core({ mobile = false, seed = 11 } = {}) {
         p.e = 2; p.s = g.s * 1.25; accentDone = true;
       }
       p.orbit = [axis[0], axis[1], axis[2], g.w];
+      p.param = k / n;
       pts.push(p);
     }
   });
@@ -183,6 +185,17 @@ export function core({ mobile = false, seed = 11 } = {}) {
     links: [],
     rot: [0.18, 0.4, -0.08],
     spin: 0.02,
+    // effetti del motore (vedi engine.js): entrata a esplosione, apertura col cursore e inclinazione,
+    // pezzi che si agganciano al nucleo, bagliore, nebbia più stretta, scie, srotolamento con lo scroll
+    intro: true,
+    open: 5.5,
+    tilt: 0.22,
+    dock: { every: 3.2, core: 3.2 },
+    glow: 0.36,
+    glowSize: 18,
+    fog: [37, 60],
+    trails: true,
+    unwind: true,
     lift: 2.4,
     liftDir: [0, 1, 0],
     // desktop: ingombro dichiarato più piccolo degli anelli, così il nucleo resta grande e gli anelli

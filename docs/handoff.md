@@ -73,6 +73,13 @@ npm run test:pdf        # /cv in PDF A4
   - evidenziazione per gruppi, pronta per un uso futuro.
 - **Regia** (`src/scene/director.js`). Associa ogni sezione (`data-scene`) a una forma tramite `SHAPES` e a una posizione tramite `LAYOUT`.
 - **Hero.** Il nucleo in orbita (`core` in `shapes.js`): al centro un gruppo di poliedri in vetro (tetraedri, ottaedri, icosaedri, dodecaedri) mescolati a qualche cubo, ognuno che gira sul proprio asse; intorno quattro anelli inclinati di cubi che scorrono di continuo lungo la loro orbita, con dei vuoti perché il movimento si veda. Il cubo blu è il pezzo in arrivo e viaggia su uno degli anelli. Su mobile gli anelli sono tre e i poliedri nove, e la forma sta tutta tra l'header e il saluto (ingombro in `core()`, posizione in `LAYOUT.mobile`). Il blocco grezzo della prima versione resta in `shapes.js` (`block`), non usato, se serve per un'altra sezione.
+- **Effetti dell'hero.** Si accendono dalla forma (`core()` in `shapes.js`) e li applica `engine.js`:
+  - `intro`: alla prima apertura i cubi esplodono dal centro e i poliedri si montano uno alla volta con un piccolo rimbalzo;
+  - `open` e `tilt`: il cursore vicino al nucleo lo apre e fa accelerare le orbite, e la scena si inclina verso il cursore;
+  - `dock`: ogni 3 secondi circa un cubo lascia il suo anello, vola al nucleo e si aggancia con un lampo blu; il posto vuoto si richiude piano;
+  - `glow` e `fog`: un bagliore al centro del nucleo e una nebbia che stacca i cubi vicini da quelli lontani;
+  - `trails`: scie leggere dietro i cubi in orbita, più lunghe quando le orbite accelerano;
+  - `unwind`: uscendo dall'hero gli anelli si srotolano in nastri che scendono verso il manifesto, legati allo scroll; tornando su si riavvolgono. Su schermo stretto i cubi sfumano mentre passano dietro al testo.
 - **Motore.** Ogni cubo può avere un'orbita (`orbit: [asse x, y, z, velocità]`) e ogni forma può chiedere dei poliedri (`polys`): il formato è descritto in testa a `shapes.js`. I poliedri crescono con la forma che li chiede e spariscono quando la sezione cambia.
 - **Altre sezioni.** Senza forma: i cubi vanno nella forma di riposo, come polvere nella nebbia.
 - **Livelli.** Desktop con 3.000 cubi, mobile con 900.
