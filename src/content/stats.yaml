@@ -2,6 +2,8 @@
 # visible: false lo tiene nei dati ma non lo mostra.
 # value / to: numeri senza separatori, il sito li formatta per lingua.
 # prefix / suffix / toSuffix: segni attorno al numero (~, %, +, €).
+# unit: quante unità vale un cubo nella scena (default 1). Se è più di 1, la scala compare accanto
+# alla fonte, per esempio 1 ■ = 1.000. Le percentuali usano sempre una griglia di 100 cubi.
 
 - id: ctrl-clients
   visible: true
@@ -28,6 +30,7 @@
 - id: ctrl-impressions
   visible: true
   value: 68313
+  unit: 1000
   label:
     en: "Google impressions for ctrlstudio.it in three months"
     it: "impression su Google per ctrlstudio.it in tre mesi"
@@ -50,6 +53,7 @@
   visible: true
   prefix: "~"
   value: 2000
+  unit: 20
   to: 60
   toSuffix: "+"
   label:

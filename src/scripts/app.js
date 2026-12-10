@@ -1,6 +1,7 @@
 // Interfaccia di sistema: log, riga viva (ora e meteo), ruoli dell'hero, menu comandi, cursore,
 // azioni (copia, stampa). Carica lo scroll morbido e la scena solo quando il movimento è attivo.
 import { navigate } from 'astro:transitions/client';
+import { initReveal, magnet, releaseMagnet } from './reveal.js';
 
 const html = document.documentElement;
 const state = { motion: null, scene: null, booting: false, sceneFailed: false, cursor: false };
@@ -270,8 +271,12 @@ function initCursor() {
     const t = e.target.closest?.('a, button, [data-cmd-item], [data-node], [data-tool], summary');
     document.querySelector('.cursor')?.classList.toggle('is-link', !!t);
   });
+  document.addEventListener('pointerleave', releaseMagnet);
   const loop = () => {
-    x += (tx - x) * 0.32; y += (ty - y) * 0.32;
+    // vicino a un link o a un pulsante il mirino si aggancia e l'elemento si sposta verso il puntatore
+    const m = tx > 0 ? magnet(tx, ty) : null;
+    const gx = m ? m.x : tx, gy = m ? m.y : ty;
+    x += (gx - x) * (m ? 0.22 : 0.32); y += (gy - y) * (m ? 0.22 : 0.32);
     const el = document.querySelector('.cursor');
     if (el) { el.style.setProperty('--cx', `${x.toFixed(1)}px`); el.style.setProperty('--cy', `${y.toFixed(1)}px`); }
     requestAnimationFrame(loop);
@@ -348,6 +353,7 @@ document.addEventListener('astro:page-load', async () => {
   initRotator();
   initActions();
   initCursor();
+  initReveal();
   updateLive();
   const pageLog = document.querySelector('main [data-log]')?.dataset.log;
   if (!document.querySelector('[data-scene]') && pageLog) writeLog(pageLog);

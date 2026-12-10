@@ -205,6 +205,270 @@ export function core({ mobile = false, seed = 11 } = {}) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Aiuti per le forme fatte di linee: punti minuscoli lungo un        */
+/* percorso, uniti da linee sottili.                                   */
+/* ------------------------------------------------------------------ */
+function polyline(pts, links, path, { step = 0.4, s = 0.16, e = 0.8, o0 = 0, o1 = 1, close = false } = {}) {
+  const seq = close ? [...path, path[0]] : path;
+  const out = [];
+  for (let i = 0; i < seq.length - 1; i++) {
+    const [a, b] = [seq[i], seq[i + 1]];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] ?? 0) - (a[2] ?? 0));
+    const n = Math.max(1, Math.round(len / step));
+    for (let k = 0; k < n; k++) {
+      const t = k / n;
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (a[2] ?? 0) + ((b[2] ?? 0) - (a[2] ?? 0)) * t]);
+    }
+  }
+  if (!close) out.push(seq.at(-1));
+  const first = pts.length;
+  out.forEach(([x, y, z], k) => pts.push(P(x, y, z, s, e, -1, o0 + (o1 - o0) * (k / Math.max(1, out.length - 1)))));
+  for (let k = first; k < pts.length - 1; k++) links.push([k, k + 1]);
+  if (close) links.push([pts.length - 1, first]);
+  return [first, pts.length - 1];
+}
+const rect = (x0, y0, x1, y1, z = 0) => [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+
+/* ------------------------------------------------------------------ */
+/* Manifesto: il primo artefatto che Christian costruisce, una pagina */
+/* web in wireframe. Si riempie man mano che si legge: i pezzi dei    */
+/* passi successivi sono già lì come progetto, tenui, e si accendono  */
+/* quando il loro passo arriva.                                        */
+/* ------------------------------------------------------------------ */
+export function page({ mobile = false, step = 0, seed = 5 } = {}) {
+  const r = rng(seed);
+  const pts = [], links = [];
+  const W = mobile ? 9 : 22, H = mobile ? 17 : 14.5;
+  const x0 = -W / 2, x1 = W / 2, y0 = -H / 2, y1 = H / 2;
+  // una parte della pagina: fila di cubi; stage = passo in cui si accende
+  const add = (x, y, z, s, stage, e = 1, g = -1) => {
+    const on = stage <= step;
+    const p = P(x, y, z, on ? s : s * 0.42, on ? e : 0.16, g, Math.min(1, Math.max(0, (y1 - y) / H)) * 0.8 + r() * 0.2);
+    pts.push(p);
+    return p;
+  };
+  const row = (xa, xb, y, z, s, stage, e = 1, gap = 1.15) => { for (let x = xa; x <= xb + 1e-6; x += s * gap) add(x, y, z, s, stage, e); };
+  const fill = (xa, ya, xb, yb, z, s, stage, e = 1) => { for (let y = ya; y <= yb + 1e-6; y += s * 1.15) row(xa, xb, y, z, s, stage, e); };
+
+  // cornice della finestra e barra del titolo, sempre accese
+  polyline(pts, links, rect(x0, y0, x1, y1), { close: true, step: 0.55, s: 0.14, e: 0.9, o0: 0, o1: 0.3 });
+  polyline(pts, links, [[x0, y1 - 1.3, 0], [x1, y1 - 1.3, 0]], { step: 0.6, s: 0.12, e: 0.7, o0: 0.1, o1: 0.3 });
+  for (let k = 0; k < 3; k++) add(x0 + 0.8 + k * 0.8, y1 - 0.65, 0.2, 0.42, 0, k === 0 ? 2 : 1);
+  // passo 0: barra di navigazione e titolo
+  const top = y1 - 2.4;
+  fill(x0 + 0.8, top - 0.5, x0 + (mobile ? 2.4 : 3.2), top, 0.4, 0.5, 0);
+  if (!mobile) for (let k = 0; k < 4; k++) row(x1 - 6.6 + k * 1.6, x1 - 5.6 + k * 1.6, top - 0.2, 0.4, 0.3, 0, 0.9);
+  const hy = top - (mobile ? 2.4 : 2.6);
+  row(x0 + 0.8, x0 + (mobile ? 7.6 : 11.5), hy, 0.8, 0.95, 0);
+  row(x0 + 0.8, x0 + (mobile ? 5.4 : 8), hy - 1.25, 0.8, 0.95, 0);
+  // passo 1: testo, immagine e pulsante
+  const ty = hy - (mobile ? 2.8 : 3.1);
+  for (let k = 0; k < 3; k++) row(x0 + 0.8, x0 + (mobile ? 7.8 - k * 1.2 : 10.6 - k * 1.6), ty - k * 0.7, 0.5, 0.32, 1, 0.85);
+  for (let x = x0 + 0.8; x <= x0 + 3.2; x += 0.48) add(x, ty - 3, 0.9, 0.42, 1, 2);
+  if (mobile) fill(x0 + 0.8, ty - 7.6, x1 - 0.8, ty - 4.4, 1.2, 0.72, 1, 0.9);
+  else fill(x1 - 8.6, ty - 2.2, x1 - 0.9, hy + 0.6, 1.3, 0.78, 1, 0.9);
+  // passo 2: tre schede in basso
+  const cy0 = y0 + 0.9, cy1 = cy0 + (mobile ? 2.4 : 2.8);
+  const nCards = mobile ? 2 : 3, cw = (W - 1.6 - (nCards - 1) * 0.8) / nCards;
+  for (let c = 0; c < nCards; c++) {
+    const cx = x0 + 0.8 + c * (cw + 0.8);
+    fill(cx, cy0, cx + cw - 0.4, cy1, 0.6, 0.55, 2, 0.95);
+  }
+  return { ...finish(pts, { rot: mobile ? [0.08, -0.28, 0.02] : [0.1, -0.46, 0.03], spin: 0, lift: 1.6, tilt: 0.14 }), links };
+}
+
+/* ------------------------------------------------------------------ */
+/* Numeri: un numero alla volta, fatto di cubi. Legge dal markup:     */
+/*   kind  count (un cubo per unità), percent (100 cubi, la parte che */
+/*         non conta si dissolve verso l'alto), funnel (da n a to)     */
+/*   unit  quante unità vale un cubo (dichiarato accanto alla fonte)   */
+/* ------------------------------------------------------------------ */
+export function number({ mobile = false, data = {}, seed = 3 } = {}) {
+  const r = rng(seed + (data.n ?? 0));
+  const pts = [], links = [];
+  const unit = data.unit || 1;
+  if (data.kind === 'percent') {
+    // 100 cubi: restano quelli che contano, gli altri salgono e si sciolgono
+    const keep = Math.round(data.n);
+    for (let k = 0; k < 100; k++) {
+      const cx = k % 10, cy = Math.floor(k / 10);
+      const x = (cx - 4.5) * 1.1, y = (cy - 4.5) * 1.1;
+      // la parte "risparmiata" è quella in alto, che se ne va
+      if (k >= 100 - keep) pts.push(P(x + (r() - 0.5) * 2, y + 3 + r() * 7, (r() - 0.5) * 4, 0.3 + r() * 0.3, 0.22, -1, 0.3 + r() * 0.7));
+      else pts.push(P(x, y, 0, 0.92, 1, -1, cy / 10));
+    }
+    return { ...finish(pts, { rot: [0.32, -0.5, 0], spin: 0.05, lift: 2, tilt: 0.2 }), links };
+  }
+  if (data.kind === 'funnel') {
+    const a = Math.round(data.n / unit), b = Math.max(1, Math.round(data.to / unit));
+    // in alto tutti i contatti, piccoli e tenui; in basso quelli che sono diventati qualcosa
+    const cols = Math.min(a, mobile ? 10 : 20), rows = Math.ceil(a / cols);
+    const s1 = a > 30 ? 0.5 : 0.8, g1 = s1 * 1.35;
+    const tops = [];
+    for (let k = 0; k < a; k++) {
+      const cx = k % cols, cy = Math.floor(k / cols);
+      tops.push(pts.length);
+      pts.push(P((cx - (cols - 1) / 2) * g1, 6 + cy * g1, (r() - 0.5) * 0.6, s1, 0.5, -1, (cx / cols) * 0.4));
+    }
+    const s2 = 1.5, g2 = 2.1;
+    for (let k = 0; k < b; k++) {
+      const i = pts.length;
+      pts.push(P((k - (b - 1) / 2) * g2, -3, 0.5, s2, k === b - 1 ? 2 : 1, -1, 0.6 + (k / b) * 0.4));
+      // le linee del filtro: dall'alto ai cubi che restano
+      for (let q = 0; q < 2; q++) links.push([tops[Math.floor(r() * tops.length)], i]);
+    }
+    return { ...finish(pts, { rot: [0.18, -0.36, 0], spin: 0, lift: 2.4, tilt: 0.18 }), links };
+  }
+  // count: una colonna di cubi che si impila dal basso
+  const k = Math.max(1, Math.round((data.n ?? 1) / unit));
+  const cols = k <= 10 ? 5 : 10;
+  const s = k <= 10 ? 1.7 : 0.95, g = s * 1.3;
+  for (let i = 0; i < k; i++) {
+    const cx = i % cols, cy = Math.floor(i / cols);
+    pts.push(P((cx - (cols - 1) / 2) * g, cy * g, (r() - 0.5) * 0.4, s, 1, -1, cy / Math.ceil(k / cols)));
+  }
+  return { ...finish(pts, { rot: [0.3, -0.55, 0], spin: 0.06, lift: 3, liftDir: [0, 1, 0], tilt: 0.2 }), links };
+}
+
+/* ------------------------------------------------------------------ */
+/* Lavori: la schermata del progetto in cubi, campionata              */
+/* dall'immagine (sample: { cols, rows, lum: [...] } da 0 nero a 1    */
+/* bianco). Le parti scure sporgono e sono piene, le chiare restano   */
+/* tenui. Intorno la cornice della finestra.                          */
+/* ------------------------------------------------------------------ */
+export function screen({ sample, mobile = false } = {}) {
+  const pts = [], links = [];
+  const cols = sample?.cols ?? (mobile ? 22 : 34), rows = sample?.rows ?? Math.round(cols / 1.6);
+  const g = 1;
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      // senza immagine: un gradiente segnaposto
+      const L = sample ? sample.lum[j * cols + i] : 0.55 + 0.4 * Math.sin(i * 0.3) * Math.cos(j * 0.4);
+      const d = 1 - L;
+      pts.push(P((i - (cols - 1) / 2) * g, ((rows - 1) / 2 - j) * g, d * 1.6, 0.35 + d * 0.62, 0.3 + d * 0.9, -1, (j / rows) * 0.7 + (i / cols) * 0.3));
+    }
+  const w = (cols / 2) * g + 0.6, h = (rows / 2) * g + 0.6;
+  polyline(pts, links, rect(-w, -h, w, h + 1.4), { close: true, step: 0.7, s: 0.12, e: 0.9 });
+  polyline(pts, links, [[-w, h, 0], [w, h, 0]], { step: 0.8, s: 0.1, e: 0.7 });
+  for (let k = 0; k < 3; k++) pts.push(P(-w + 0.8 + k * 0.8, h + 0.7, 0.2, 0.4, k === 0 ? 2 : 1, -1, 0));
+  const out = finish(pts, { rot: [0.06, -0.2, 0], spin: 0, lift: 1.5, tilt: 0.1 });
+  // la cornice coincide con l'immagine nella pagina: l'ingombro dichiarato è quello della schermata
+  out.bounds = { w: cols * g, h: rows * g, d: 0 };
+  return { ...out, links };
+}
+
+/* ------------------------------------------------------------------ */
+/* Servizi: un grafo come un flusso di automazione. Brand → Sito →    */
+/* Gestionale → Automazione, e un ramo Business che parte dal brand e */
+/* rientra nell'automazione. Ogni nodo è un gruppo (g = indice del    */
+/* servizio nella lista), così il passaggio sulla voce lo solleva.     */
+/* ------------------------------------------------------------------ */
+export function graph({ mobile = false, count = 5 } = {}) {
+  const pts = [], links = [];
+  const pos = mobile
+    ? [[-2.4, 9], [2.4, 4.5], [-2.4, 0], [2.4, -4.5], [5.2, 2.2]]
+    : [[-10, 2.5], [-3.6, 5], [3, 2.5], [9.5, 5], [0, -4.5]];
+  const centers = [];
+  pos.slice(0, count).forEach(([x, y], g) => {
+    centers.push(pts.length);
+    pts.push(P(x, y, 0, 0.1, 0.8, -1, g / count));
+    const big = g === 3;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+      if (big && (i + j + k) % 2 === 0 && i * j * k === 0) continue;
+      pts.push(P(x + i * 0.86, y + j * 0.86, k * 0.86, 0.72, g === 3 && i === 1 && j === 1 && k === 1 ? 2 : 1, g, g / count + 0.1));
+    }
+  });
+  const edges = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 3]].filter(([a, b]) => a < count && b < count);
+  for (const [a, b] of edges) {
+    const A = pts[centers[a]], B = pts[centers[b]];
+    // i collegamenti: puntini lungo la linea, come un flusso
+    polyline(pts, links, [[A.x, A.y, 0], [B.x, B.y, 0]], { step: 0.75, s: 0.24, e: 0.75, o0: 0.4, o1: 0.9 });
+  }
+  return { ...finish(pts, { rot: mobile ? [0.15, -0.3, 0] : [0.22, -0.32, 0], spin: 0, lift: 2.2, tilt: 0.16 }), links };
+}
+
+/* ------------------------------------------------------------------ */
+/* Esperienza: una mappa a linea sottile (coste di Portogallo,        */
+/* Spagna, Francia del sud e Italia, a schizzo), l'arco Lisbona ↔     */
+/* Ancona, e una pila di cubi che si posa sulla città della tappa.    */
+/* ------------------------------------------------------------------ */
+const COAST = [
+  // Atlantico: dalla Bretagna alla Galizia, poi giù lungo il Portogallo e il sud della Spagna, il Mediterraneo
+  // fino a Genova e l'Italia intorno, fino a Trieste
+  [[-2.2, 47.2], [-1.2, 46.2], [-1.4, 44.5], [-1.8, 43.4], [-3.8, 43.5], [-5.8, 43.6], [-8.0, 43.7], [-9.0, 43.0],
+   [-8.8, 42.0], [-8.9, 40.5], [-9.4, 39.0], [-9.1, 38.7], [-8.8, 38.0], [-8.9, 37.0], [-7.4, 37.2], [-6.3, 36.8],
+   [-5.6, 36.0], [-4.4, 36.7], [-2.1, 36.7], [-0.7, 37.6], [-0.3, 38.5], [0.2, 39.0], [-0.3, 39.5], [0.9, 40.7],
+   [2.2, 41.4], [3.2, 41.9], [3.1, 42.5], [4.0, 43.5], [4.8, 43.4], [6.0, 43.1], [7.3, 43.7], [8.5, 44.3],
+   [9.8, 44.0], [10.3, 43.5], [10.5, 42.9], [11.1, 42.4], [12.3, 41.7], [13.0, 41.2], [14.2, 40.8], [15.0, 40.2],
+   [15.7, 39.9], [16.1, 38.9], [15.7, 38.2], [16.1, 38.0], [16.6, 38.4], [17.1, 39.0], [16.6, 39.7], [17.2, 40.4],
+   [18.0, 40.2], [18.5, 40.1], [18.0, 40.6], [16.9, 41.2], [16.0, 41.4], [15.9, 41.9], [14.7, 42.1], [13.9, 42.7],
+   [13.6, 43.5], [12.4, 44.2], [12.3, 45.0], [12.5, 45.5], [13.6, 45.7]],
+  // Sicilia, Sardegna, Corsica
+  [[12.4, 37.8], [13.3, 38.2], [15.6, 38.3], [15.1, 37.3], [15.1, 36.7], [14.3, 37.0], [12.6, 37.6]],
+  [[8.4, 39.0], [8.4, 40.6], [9.2, 41.2], [9.8, 40.9], [9.6, 39.2], [9.0, 39.1]],
+  [[8.6, 41.4], [9.3, 41.4], [9.5, 42.8], [8.6, 42.3]],
+];
+export const CITIES = { lisbon: [-9.14, 38.72], ancona: [13.52, 43.62] };
+const geo = ([lon, lat]) => [(lon - 4.5) * 0.755 * 1.1, (lat - 41.6) * 1.1];
+
+export function map({ mobile = false, city = 'ancona', from = null } = {}) {
+  const pts = [], links = [];
+  COAST.forEach((line, k) => polyline(pts, links, line.map((q) => [...geo(q), 0]), { close: k > 0, step: mobile ? 0.6 : 0.42, s: 0.15, e: 0.85, o0: 0, o1: 0.55 }));
+  // l'arco tra le due città, che si alza verso chi guarda
+  const L = geo(CITIES.lisbon), A = geo(CITIES.ancona);
+  const arc = [];
+  for (let k = 0; k <= 24; k++) {
+    const t = k / 24;
+    arc.push([L[0] + (A[0] - L[0]) * t, L[1] + (A[1] - L[1]) * t, Math.sin(t * Math.PI) * 4.2]);
+  }
+  polyline(pts, links, arc, { step: 0.5, s: 0.13, e: 0.65, o0: 0.45, o1: 0.7 });
+  // le due città: un piccolo segno
+  for (const c of Object.values(CITIES)) { const [x, y] = geo(c); pts.push(P(x, y, 0.25, 0.5, 1, -1, 0.6)); }
+  // la tappa: una pila di cubi sulla città, con il cubo blu in cima
+  const [cx, cy] = geo(CITIES[city] ?? CITIES.ancona);
+  const N = mobile ? 8 : 14;
+  for (let k = 0; k < N; k++) {
+    const lvl = Math.floor(k / 4), q = k % 4;
+    pts.push(P(cx + ((q % 2) - 0.5) * 0.62, cy + (Math.floor(q / 2) - 0.5) * 0.62, 0.5 + lvl * 0.62, 0.56, 1, -1, 0.75 + (k / N) * 0.25));
+  }
+  pts.push(P(cx, cy, 0.9 + Math.ceil(N / 4) * 0.62, 0.62, 2, -1, 1));
+  return { ...finish(pts, { rot: [-0.62, 0.0, 0], spin: 0, lift: 4.5, liftDir: [0, 0, 1], tilt: 0.12, blink: true }), links };
+}
+
+/* ------------------------------------------------------------------ */
+/* Stack: una griglia ordinata, un modulo di 8 cubi per strumento,    */
+/* una colonna per gruppo (su mobile righe da 4). g = indice dello    */
+/* strumento nella pagina: il passaggio sul nome solleva il modulo.   */
+/* ------------------------------------------------------------------ */
+export function modules({ mobile = false, groups = [4, 5, 4, 3, 2] } = {}) {
+  const pts = [];
+  let g = 0;
+  const cell = 2.3;
+  const placeModule = (bx, by, gi, o) => {
+    for (let k = 0; k < 8; k++) pts.push(P(bx + ((k & 1) - 0.5) * 0.92, by + (((k >> 1) & 1) - 0.5) * 0.92, ((k >> 2) - 0.5) * 0.92, 0.84, 1, gi, o));
+  };
+  if (mobile) {
+    const total = groups.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < total; i++) placeModule((i % 4 - 1.5) * cell, -Math.floor(i / 4) * cell, i, i / total);
+  } else {
+    let col = 0;
+    for (const n of groups) {
+      for (let k = 0; k < n; k++) { placeModule(col * (cell + 0.9), -k * cell, g, (col + k * 0.2) / groups.length); g++; }
+      col++;
+    }
+  }
+  return { ...finish(pts, { rot: [0.42, -0.62, 0], spin: 0, lift: 2.5, tilt: 0.22 }), links: [] };
+}
+
+/* ------------------------------------------------------------------ */
+/* Contatti: tutti i cubi si raccolgono in uno solo, blu, che         */
+/* lampeggia come un cursore accanto all'email.                       */
+/* ------------------------------------------------------------------ */
+export function beacon() {
+  return { pts: [P(0, 0, 0, 3.2, 2, -1, 0)], links: [], rot: [0.5, 0.7, 0], spin: 0.25, lift: 3, liftDir: [0, 1, 0], bounds: { w: 7, h: 7, d: 1 }, collapse: true, blink: true, tilt: 0.3 };
+}
+
+/* ------------------------------------------------------------------ */
 /* Riposo: nessun cubo in forma, tutti nella nebbia come polvere.     */
 /* Lo usano le sezioni che non hanno ancora una forma.               */
 /* ------------------------------------------------------------------ */

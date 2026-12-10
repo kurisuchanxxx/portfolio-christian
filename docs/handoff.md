@@ -1,8 +1,8 @@
 # Handoff: la base del sito
 
-Questa base copre i passi 1, 2 e 3 di `plan.md`: le fondamenta, l'interfaccia di sistema e il motore della scena con il solo hero rifinito.
+Questa base copre i passi 1, 2 e 3 di `plan.md` (fondamenta, interfaccia di sistema, motore della scena con l'hero) e una prima versione del passo 4: una forma per ogni sezione e le animazioni dell'interfaccia.
 
-Restano da fare le forme delle altre sezioni, il mobile completo e la versione statica con le illustrazioni. Le scelte su queste parti spettano a Christian.
+Restano da fare la rifinitura delle forme con Christian, la transizione verso il caso studio e la versione statica con le illustrazioni.
 
 ## Come avviarlo in locale
 
@@ -81,19 +81,27 @@ npm run test:pdf        # /cv in PDF A4
   - `trails`: scie leggere dietro i cubi in orbita, più lunghe quando le orbite accelerano;
   - `unwind`: uscendo dall'hero gli anelli si srotolano in nastri che scendono verso il manifesto, legati allo scroll; tornando su si riavvolgono. Su schermo stretto i cubi sfumano mentre passano dietro al testo.
 - **Motore.** Ogni cubo può avere un'orbita (`orbit: [asse x, y, z, velocità]`) e ogni forma può chiedere dei poliedri (`polys`): il formato è descritto in testa a `shapes.js`. I poliedri crescono con la forma che li chiede e spariscono quando la sezione cambia.
-- **Altre sezioni.** Senza forma: i cubi vanno nella forma di riposo, come polvere nella nebbia.
+- **Forme delle sezioni** (prima versione, scelte da Christian dal piano; tutte in `shapes.js`, collegate in `director.js`):
+  - manifesto (`page`): una pagina wireframe che si riempie a ogni passo;
+  - numeri (`number`): percentuale come griglia di 100 cubi che si dissolve, imbuto da→a con i collegamenti, conteggio a griglia. Quando un cubo vale più di uno, la scala `[1 ■ = N]` viene da `unit` in `stats.yaml` ed è visibile solo con la scena;
+  - lavori (`screen`): la copertina campionata in cubi, che segue l'immagine nella pagina;
+  - servizi (`graph`): un nodo per servizio, con passaggio del mouse e giro automatico;
+  - esperienza (`map`): costa a linea sottile, arco Lisbona–Ancona e una torre di cubi sulla città della tappa;
+  - stack (`modules`): un modulo per strumento, raggruppato come nella pagina, con passaggio del mouse;
+  - contatti (`beacon`): un solo cubo d'accento che lampeggia.
+  Su mobile servizi e stack non sono fissati: la forma ha opacità 0,4 (`alpha` in `SHAPES`) perché il testo le scorre sotto.
+- **Animazioni dell'interfaccia** (`src/scripts/reveal.js`): titoli che entrano parola per parola, etichette che si decodificano, numeri che contano e fonti che si scrivono a ogni passo, link e cursore magnetici. Con reduced motion e senza JavaScript non si attiva nulla e il testo resta tutto visibile.
 - **Livelli.** Desktop con 3.000 cubi, mobile con 900.
 - **Quando la scena si spegne.** Senza WebGL2, con il risparmio dati attivo, con poca memoria o CPU, o se resta sotto i 30 fps per circa due secondi. In tutti questi casi il sito resta completo.
 
 ## Cosa manca rispetto al piano, e in che ordine conviene continuare
 
-1. **Forme delle sezioni** (passo 4 del piano). Restano da fare:
-   - manifesto, numeri, servizi, stack e contatti;
-   - lavori: la schermata in cubi campionata dalla copertina, che deve funzionare anche con un'immagine segnaposto;
-   - esperienza: la mappa a linea sottile con l'arco Lisbona–Ancona, già decisa da Christian;
-   - la transizione dalla home al caso studio.
+1. **Forme delle sezioni** (passo 4 del piano). C'è una prima versione di tutte; restano:
+   - la rifinitura con Christian, forma per forma;
+   - la transizione dalla home al caso studio;
+   - la schermata dei lavori con le copertine vere (oggi campiona il segnaposto).
 
-   Per ogni forma servono tre cose: un generatore in `src/scene/shapes.js`, una voce in `SHAPES` e una in `LAYOUT` in `director.js`. Se la forma usa dati della pagina (per esempio i numeri), conviene passarli dall'HTML con attributi `data-` sulla sezione. Per la mappa, `experience.yaml` ha già il campo `city` per ogni tappa.
+   Per ogni forma servono tre cose: un generatore in `src/scene/shapes.js`, una voce in `SHAPES` e una in `LAYOUT` in `director.js`. I dati arrivano dall'HTML con attributi `data-` (`data-shape`, `data-city`, `data-node`, `data-tool`, `data-cover`).
 2. **Mobile** (passo 5). Restano da fare l'impaginazione e le forme pensate per 390 px, decidendo dove stanno le forme rispetto al testo. Va decisa anche la strategia di avvio della scena su telefono (vedi i numeri qui sotto).
 3. **Versione statica** (passo 6). Servono illustrazioni per la versione senza JavaScript, con reduced motion e sui dispositivi deboli. Oggi in questi casi si vede solo il testo sulla nebbia, che resta comunque completo e leggibile. Il piano prevede di generarle al build con gli stessi generatori: per questo `shapes.js` non usa il DOM.
 4. **Verifica finale** (passo 7):

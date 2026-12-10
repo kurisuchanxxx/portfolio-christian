@@ -364,6 +364,7 @@ export function createEngine(canvas, opts) {
   let shapeNow = null;
   let introDone = false;
   let unwindRaw = 0;
+  let shapeAlpha = 1;
   let open = 0;          // 0..1: quanto il cursore apre il nucleo
   let orbitMul = 1;      // moltiplicatore della velocità delle orbite
   let glowI = 0, glowPulse = 0, glowTint = 0;
@@ -749,7 +750,9 @@ export function createEngine(canvas, opts) {
     const unwind = sh.unwind ? unwindRaw : 0;
     U.uUnwind.value = unwind;
     // su schermo stretto le orbite srotolate passano dietro al testo: lì sfumano
-    U.uAlpha.value = 1 - unwind * (view.w < 860 ? 0.65 : 0);
+    // e una forma può chiedere un'opacità più bassa (alpha) dove il testo le scorre sotto
+    shapeAlpha = damp(shapeAlpha, sh.alpha ?? 1, 3, dt);
+    U.uAlpha.value = shapeAlpha * (1 - unwind * (view.w < 860 ? 0.65 : 0));
 
     // rig: posizione, rotazione, rotazione lenta e inclinazione verso il cursore
     if (rigTarget.follow) {

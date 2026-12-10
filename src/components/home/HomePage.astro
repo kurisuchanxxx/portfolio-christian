@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { loadSite } from '../../lib/site';
-import { t, localePath, formatStat, formatRange, joinList, type Lang } from '../../lib/i18n';
+import { t, localePath, formatStat, formatRange, formatNumber, joinList, type Lang } from '../../lib/i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,6 +14,8 @@ const featured = projects.filter((p) => p.data.featured);
 const pad = (n: number) => String(n).padStart(2, '0');
 const cvHref = localePath(lang, '/cv');
 const label = (n: number, key: string) => `[${pad(n)}] ${t(ui.sections[key], lang)}`;
+// dati per la scena: la scena legge solo quello che è già nella pagina
+const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent' : d.to != null ? 'funnel' : 'count', n: d.value, to: d.to ?? null, unit: d.unit ?? 1 });
 ---
 
 <Base
@@ -62,13 +64,14 @@ const label = (n: number, key: string) => `[${pad(n)}] ${t(ui.sections[key], lan
         <h2 class="h2">{t(ui.sections.numbersTitle, lang)}</h2>
         <ol class="stats">
           {stats.map((s, i) => (
-            <li class="stat" data-step>
+            <li class="stat" data-step data-shape={statShape(s.data)}>
               <p class="stat-index" aria-hidden="true">{pad(i + 1)} / {pad(stats.length)}</p>
               <p class="stat-value">{formatStat(s.data, lang)}</p>
               <p class="stat-label">{t(s.data.label, lang)}</p>
               <p class="stat-source">
                 <span>[{t(ui.stats.source, lang)}]</span> {t(s.data.source, lang)}
               </p>
+              {s.data.unit > 1 && <p class="stat-unit" aria-hidden="true">[1 ■ = {formatNumber(s.data.unit, lang)}]</p>}
             </li>
           ))}
         </ol>
@@ -84,7 +87,7 @@ const label = (n: number, key: string) => `[${pad(n)}] ${t(ui.sections[key], lan
     </div>
     {featured.length === 0 && <p class="work-empty">{t(ui.work.empty, lang)}</p>}
     {featured.map((p, i) => (
-      <article class="work-item">
+      <article class="work-item" data-scene-item data-cover={p.data.cover.src} data-ratio={p.data.cover.width / p.data.cover.height}>
         <div class="work-text">
           <p class="label">[{pad(i + 1)}/{pad(featured.length)}] {t(p.data.type, lang)}</p>
           <h3 class="h3"><a href={localePath(lang, `/work/${p.data.slug}`)}>{t(p.data.title, lang)}</a></h3>
@@ -130,7 +133,7 @@ const label = (n: number, key: string) => `[${pad(n)}] ${t(ui.sections[key], lan
       <h2 class="h2">{t(ui.sections.servicesTitle, lang)}</h2>
       <ol class="service-list">
         {services.map((s, i) => (
-          <li>
+          <li data-node={i}>
             <h3 class="h4"><span class="idx" aria-hidden="true">{pad(i + 1)}</span>{t(s.data.title, lang)}</h3>
             <p>{t(s.data.text, lang)}</p>
           </li>
@@ -151,7 +154,7 @@ const label = (n: number, key: string) => `[${pad(n)}] ${t(ui.sections[key], lan
         <h2 class="h2">{t(ui.sections.experienceTitle, lang)}</h2>
         <ol class="timeline">
           {experience.map((e, i) => (
-            <li class="tl" data-step>
+            <li class="tl" data-step data-city={e.data.city}>
               <p class="tl-meta"><span>{pad(i + 1)} / {pad(experience.length)}</span> <span>{formatRange(e.data.start, e.data.end, lang, t(ui.experience.present, lang))}</span> <span>{t(e.data.type === 'work' ? ui.experience.work : ui.experience.education, lang)}</span></p>
               <h3 class="tl-title">{t(e.data.title, lang)}</h3>
               <p class="tl-org">{e.data.org} · {t(e.data.place, lang)}</p>
@@ -171,7 +174,7 @@ const label = (n: number, key: string) => `[${pad(n)}] ${t(ui.sections[key], lan
         {stack.map((g) => (
           <div class="stack-group">
             <h3 class="label">{t(g.data.title, lang)}</h3>
-            <ul>{g.data.tools.map((tool) => <li>{tool}</li>)}</ul>
+            <ul>{g.data.tools.map((tool) => <li data-tool>{tool}</li>)}</ul>
           </div>
         ))}
       </div>

@@ -53,6 +53,7 @@ const stats = defineCollection({
     suffix: z.string().optional(),
     to: z.number().optional(),
     toSuffix: z.string().optional(),
+    unit: z.number().default(1),
     label: l10n,
     source: l10n,
   }),

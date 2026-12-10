@@ -301,7 +301,8 @@ main > section,
 .cursor span::before, .cursor span::after { content: ''; position: absolute; background: var(--ink); }
 .cursor span::before { left: 10.5px; top: 0; width: 1px; height: 22px; }
 .cursor span::after { top: 10.5px; left: 0; height: 1px; width: 22px; }
-.cursor.is-link span { transform: rotate(45deg) scale(1.25); }
+.cursor.is-link span { transform: rotate(45deg) scale(1.7); }
+.cursor.is-link span::before, .cursor.is-link span::after { background: var(--accent); }
 .has-cursor, .has-cursor a, .has-cursor button { cursor: none; }
 .has-cursor input { cursor: text; }
 
@@ -404,3 +405,22 @@ main > section,
   *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
   .caret { animation: none; }
 }
+
+/* ---------- Animazioni dell'interfaccia (reveal.js), solo con il movimento attivo ---------- */
+.motion .rv-title .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.06em 0.12em; margin: 0 -0.06em -0.12em; }
+.motion .rv-title .wi {
+  display: inline-block; transform: translateY(105%) rotate(4deg); transform-origin: 0 100%;
+  transition: transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 55ms + 60ms);
+}
+.motion .rv-title.is-in .wi { transform: none; }
+.motion .rv-fade { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); transition-delay: 0.15s; }
+.motion .rv-fade.is-in { opacity: 1; transform: none; }
+.motion .rv-type { display: block; width: 0; max-width: max-content; overflow: hidden; white-space: nowrap; }
+.motion .rv-type.is-in { width: calc(var(--chars) * 1ch + 1ch); transition: width calc(var(--chars) * 28ms + 200ms) steps(var(--chars)) 0.5s; }
+.is-magnet { transition: transform 0.25s var(--ease); }
+.br, .sys-nav a { transition: transform 0.5s var(--ease); }
+
+/* Scena attiva: la schermata dei lavori è fatta di cubi sopra l'immagine; la scala dei numeri si vede */
+.stat-unit { display: none; font: 500 var(--t-label) / 1.4 var(--mono); letter-spacing: 0.08em; color: var(--ink-2); margin-top: 6px; }
+.scene-on .stat-unit { display: block; }
+.scene-on .work-cover img { opacity: 0; transition: opacity 0.6s var(--ease); }
