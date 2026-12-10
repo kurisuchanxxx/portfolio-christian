@@ -1,0 +1,84 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+import serifItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import Header from '../components/Header.astro';
+import BottomBar from '../components/BottomBar.astro';
+import CommandMenu from '../components/CommandMenu.astro';
+import { t, localePath, type Lang } from '../lib/i18n';
+import type { Site } from '../lib/site';
+
+interface Props {
+  site: Site;
+  lang: Lang;
+  /** Percorso senza prefisso di lingua, es. "/", "/cv", "/work/slug". */
+  path: string;
+  page: 'home' | 'case' | 'cv';
+  title: string;
+  description: string;
+}
+
+const { site, lang, path, page, title, description } = Astro.props;
+const { ui } = site;
+// Con `site` impostato in astro.config.mjs gli URL diventano assoluti (serve a hreflang e canonical).
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const enHref = abs(localePath('en', path));
+const itHref = abs(localePath('it', path));
+const canonical = lang === 'en' ? enHref : itHref;
+---
+
+<!doctype html>
+<html lang={lang} class="no-js" data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#D4D7DC" />
+    <meta name="color-scheme" content="light" />
+    {Astro.site && <link rel="canonical" href={canonical} />}
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="it" href={itHref} />
+    <link rel="alternate" hreflang="x-default" href={enHref} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={serifItalic} as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script is:inline data-astro-rerun>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        d.classList.add('js');
+        var reduced = false;
+        try { reduced = localStorage.getItem('crl-motion') === 'reduced'; } catch (e) {}
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced && !mq) d.classList.add('motion');
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t(ui.skip, lang)}</a>
+    <div class="fog" aria-hidden="true"></div>
+    <div class="scene-host" aria-hidden="true" transition:persist="scene">
+      <canvas class="scene-canvas" data-scene-canvas></canvas>
+    </div>
+    <div class="scanlines" aria-hidden="true" transition:persist="scanlines"></div>
+    <Header site={site} lang={lang} path={path} page={page} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+    <BottomBar site={site} lang={lang} />
+    <CommandMenu site={site} lang={lang} path={path} />
+    <div class="cursor" aria-hidden="true" transition:persist="cursor"><span></span></div>
+    <script>
+      import '../scripts/app.js';
+    </script>
+  </body>
+</html>

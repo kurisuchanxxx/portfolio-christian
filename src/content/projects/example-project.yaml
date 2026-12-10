@@ -1,0 +1,55 @@
+# LAVORO DI ESEMPIO, tutto da compilare.
+# Per aggiungere un lavoro: copia questo file con un nuovo nome (es. ctrlos.yaml),
+# cambia "slug", e scrivi il testo del caso studio in
+# src/content/case-studies/en/<slug>.md e src/content/case-studies/it/<slug>.md.
+# Le immagini vanno in public/work/<slug>/. Quando ci sono i lavori veri, cancella questo file.
+
+slug: example-project
+order: 1            # ordine nella home e nell’indice
+featured: true      # true: grande nella sezione Lavori; false: solo nell’indice
+showInCv: false     # true: compare tra i progetti selezionati di /cv
+
+title:
+  en: "Project name [DA COMPILARE]"
+  it: "Nome del progetto [DA COMPILARE]"
+type:
+  en: "Website · Custom software [DA COMPILARE]"
+  it: "Sito web · Software su misura [DA COMPILARE]"
+summary:
+  en: "One sentence on what the project is and who it is for. [DA COMPILARE]"
+  it: "Una frase su cos’è il progetto e per chi è. [DA COMPILARE]"
+year: "2026"
+role:
+  en: "[DA COMPILARE] e.g. Strategy, design and development"
+  it: "[DA COMPILARE] es. Strategia, design e sviluppo"
+services:
+  - { en: "[DA COMPILARE]", it: "[DA COMPILARE]" }
+stack: ["[DA COMPILARE]"]
+url: ""             # link al progetto online, vuoto se non c’è
+
+# Copertina: la scena dei cubi la campiona per disegnare la schermata.
+cover:
+  src: /work/example-project/cover.svg
+  alt: { en: "[DA COMPILARE] Project cover", it: "[DA COMPILARE] Copertina del progetto" }
+  width: 1600
+  height: 1000
+
+# Galleria del caso studio. ratio: proporzioni dell'immagine (larghezza/altezza).
+gallery:
+  - src: /work/example-project/wide.svg
+    alt: { en: "[DA COMPILARE] Wide screenshot", it: "[DA COMPILARE] Screenshot largo" }
+    width: 1600
+    height: 900
+  - src: /work/example-project/portrait.svg
+    alt: { en: "[DA COMPILARE] Mobile screen", it: "[DA COMPILARE] Schermata mobile" }
+    width: 800
+    height: 1000
+  - src: /work/example-project/square.svg
+    alt: { en: "[DA COMPILARE] Detail", it: "[DA COMPILARE] Dettaglio" }
+    width: 1000
+    height: 1000
+
+# Risultati misurabili: solo numeri veri e con fonte.
+results:
+  - value: "[DA COMPILARE]"
+    label: { en: "result, with its source", it: "risultato, con la sua fonte" }

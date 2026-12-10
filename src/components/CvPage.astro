@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadSite } from '../lib/site';
+import { t, localePath, formatRange, type Lang } from '../lib/i18n';
+import '../styles/cv.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const site = await loadSite();
+const { ui, settings, profile, experience, services, stack, projects } = site;
+const present = t(ui.experience.present, lang);
+const work = experience.filter((e) => e.data.type === 'work').reverse();
+const education = experience.filter((e) => e.data.type === 'education').reverse();
+const cvProjects = projects.filter((p) => p.data.showInCv);
+const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
+<Base
+  site={site}
+  lang={lang}
+  path="/cv"
+  page="cv"
+  title={t(ui.meta.cvTitle, lang)}
+  description={t(ui.meta.description, lang)}
+>
+  <article class="cv" data-log={ui.log.cv}>
+    <header class="cv-head">
+      <div>
+        <p class="label cv-label">[CV] {profile.name}</p>
+        <h1 class="cv-name">{profile.name}</h1>
+        <p class="cv-headline">{t(profile.cv.headline, lang)}</p>
+      </div>
+      <div class="cv-head-side">
+        {settings.status.open && <p class="cv-status"><span aria-hidden="true">[x]</span> {t(settings.status.label, lang)}</p>}
+        <button class="br cv-print" type="button" data-print><span aria-hidden="true">[</span>{t(ui.cv.print, lang)}<span aria-hidden="true">]</span></button>
+      </div>
+    </header>
+
+    <div class="cv-grid">
+      <aside class="cv-side" aria-label={t(ui.cv.contact, lang)}>
+        <section>
+          <h2 class="cv-h">{t(ui.cv.contact, lang)}</h2>
+          <ul class="cv-list">
+            <li><a href={`mailto:${settings.email}`}>{settings.email}</a></li>
+            {settings.links.map((l) => <li><a href={l.url}>{host(l.url)}</a></li>)}
+            <li>{settings.location.city}, {t(ui.cv.country, lang)}</li>
+          </ul>
+        </section>
+        <section>
+          <h2 class="cv-h">{t(ui.cv.services, lang)}</h2>
+          <ul class="cv-list">{services.map((s) => <li>{t(s.data.title, lang)}</li>)}</ul>
+        </section>
+        <section>
+          <h2 class="cv-h">{t(ui.cv.skills, lang)}</h2>
+          <ul class="cv-list">{profile.skills.map((k) => <li>{t(k, lang)}</li>)}</ul>
+        </section>
+        <section>
+          <h2 class="cv-h">{t(ui.cv.stack, lang)}</h2>
+          <dl class="cv-stack">
+            {stack.map((g) => (
+              <div><dt>{t(g.data.title, lang)}</dt><dd>{g.data.tools.join(', ')}</dd></div>
+            ))}
+          </dl>
+        </section>
+        <section>
+          <h2 class="cv-h">{t(ui.cv.languages, lang)}</h2>
+          <ul class="cv-list">{profile.languages.map((l) => <li>{t(l.name, lang)} <span class="cv-muted">· {t(l.level, lang)}</span></li>)}</ul>
+        </section>
+        <section>
+          <h2 class="cv-h">{t(ui.cv.interests, lang)}</h2>
+          <p class="cv-small">{t(profile.interests, lang)}</p>
+        </section>
+      </aside>
+
+      <div class="cv-main">
+        <section>
+          <h2 class="cv-h">{t(ui.cv.profile, lang)}</h2>
+          <p class="cv-summary">{t(profile.cv.summary, lang)}</p>
+        </section>
+
+        <section>
+          <h2 class="cv-h">{t(ui.cv.experience, lang)}</h2>
+          {work.map((e) => (
+            <article class="cv-entry">
+              <header>
+                <h3 class="cv-role">{t(e.data.title, lang)}, {e.data.url ? <a href={e.data.url}>{e.data.org}</a> : e.data.org}</h3>
+                <p class="cv-meta">{formatRange(e.data.start, e.data.end, lang, present)} · {t(e.data.place, lang)}</p>
+              </header>
+              {e.data.summary && <p class="cv-desc">{t(e.data.summary, lang)}</p>}
+              {e.data.points.length > 0 && <ul class="cv-points">{e.data.points.map((p) => <li>{t(p, lang)}</li>)}</ul>}
+            </article>
+          ))}
+        </section>
+
+        <section>
+          <h2 class="cv-h">{t(ui.cv.education, lang)}</h2>
+          {education.map((e) => (
+            <article class="cv-entry">
+              <header>
+                <h3 class="cv-role">{t(e.data.title, lang)}, {e.data.org}</h3>
+                <p class="cv-meta">{formatRange(e.data.start, e.data.end, lang, present)} · {t(e.data.place, lang)}</p>
+              </header>
+              {e.data.points.length > 0 && <ul class="cv-points">{e.data.points.map((p) => <li>{t(p, lang)}</li>)}</ul>}
+            </article>
+          ))}
+        </section>
+
+        {cvProjects.length > 0 && (
+          <section>
+            <h2 class="cv-h">{t(ui.cv.projects, lang)}</h2>
+            {cvProjects.map((p) => (
+              <article class="cv-entry">
+                <h3 class="cv-role"><a href={localePath(lang, `/work/${p.data.slug}`)}>{t(p.data.title, lang)}</a> <span class="cv-muted">· {p.data.year}</span></h3>
+                <p class="cv-desc">{t(p.data.summary, lang)}</p>
+              </article>
+            ))}
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</Base>

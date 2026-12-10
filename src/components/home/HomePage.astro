@@ -1,0 +1,206 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadSite } from '../../lib/site';
+import { t, localePath, formatStat, formatRange, formatNumber, joinList, type Lang } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const site = await loadSite();
+const { ui, settings, profile, stats, experience, services, stack, projects } = site;
+
+const roles = profile.roles.map((r) => t(r, lang));
+const rolesSentence = `${joinList(roles, lang)}.`;
+const featured = projects.filter((p) => p.data.featured);
+const pad = (n: number) => String(n).padStart(2, '0');
+const cvHref = localePath(lang, '/cv');
+const label = (n: number, key: string) => `[${pad(n)}] ${t(ui.sections[key], lang)}`;
+// dati per la scena: la scena legge solo quello che è già nella pagina
+const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent' : d.to != null ? 'funnel' : 'count', n: d.value, to: d.to ?? null, unit: d.unit ?? 1 });
+---
+
+<Base
+  site={site}
+  lang={lang}
+  path="/"
+  page="home"
+  title={t(ui.meta.title, lang)}
+  description={t(ui.meta.description, lang)}
+>
+  <!-- HERO -->
+  <section class="hero" id="top" data-scene="hero" data-log={ui.log.hero}>
+    <div class="hero-inner">
+      <h1 class="hero-title">
+        <span class="hero-hello">{t(profile.greeting, lang)}</span>
+        <span class="vh"> {rolesSentence}</span>
+        <span class="hero-role" aria-hidden="true" data-roles={JSON.stringify(roles)}><span data-role-text>{roles[0]}</span><span class="caret">_</span></span>
+      </h1>
+      <p class="hero-intro">{t(profile.intro, lang)}</p>
+      <p class="hero-cta">
+        <a class="br" href={`mailto:${settings.email}`}><span aria-hidden="true">[</span>{t(ui.hero.cta, lang)}<span aria-hidden="true">]</span></a>
+        <a class="br" href={cvHref}><span aria-hidden="true">[</span>{t(ui.hero.cv, lang)}<span aria-hidden="true">]</span></a>
+      </p>
+    </div>
+    <p class="hero-scroll" aria-hidden="true"><span>↓</span> {t(ui.hero.scroll, lang)}</p>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="about pinned" id="about" data-scene="about" data-log={ui.log.about} style={`--steps:${profile.about.paragraphs.length}`}>
+    <div class="pin">
+      <div class="col-text hud">
+        <p class="label">{label(1, 'about')}</p>
+        <h2 class="h2">{t(profile.about.title, lang)}</h2>
+        <div class="about-body">
+          {profile.about.paragraphs.map((p) => <p data-step>{t(p, lang)}</p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMERI -->
+  <section class="numbers pinned" id="numbers" data-scene="numbers" data-log={ui.log.numbers} style={`--steps:${stats.length}`}>
+    <div class="pin">
+      <div class="col-text hud">
+        <p class="label">{label(2, 'numbers')}</p>
+        <h2 class="h2">{t(ui.sections.numbersTitle, lang)}</h2>
+        <ol class="stats">
+          {stats.map((s, i) => (
+            <li class="stat" data-step data-shape={statShape(s.data)}>
+              <p class="stat-index" aria-hidden="true">{pad(i + 1)} / {pad(stats.length)}</p>
+              <p class="stat-value">{formatStat(s.data, lang)}</p>
+              <p class="stat-label">{t(s.data.label, lang)}</p>
+              <p class="stat-source">
+                <span>[{t(ui.stats.source, lang)}]</span> {t(s.data.source, lang)}
+              </p>
+              {s.data.unit > 1 && <p class="stat-unit" aria-hidden="true">[1 ■ = {formatNumber(s.data.unit, lang)}]</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAVORI -->
+  <section class="work" id="work" data-scene="work" data-log={ui.log.work}>
+    <div class="col-text hud">
+      <p class="label">[03] {t(ui.nav.work, lang)}</p>
+      <h2 class="h2">{t(ui.sections.work, lang)}</h2>
+    </div>
+    {featured.length === 0 && <p class="work-empty">{t(ui.work.empty, lang)}</p>}
+    {featured.map((p, i) => (
+      <article class="work-item" data-scene-item data-cover={p.data.cover.src} data-ratio={p.data.cover.width / p.data.cover.height}>
+        <div class="work-text hud">
+          <p class="label">[{pad(i + 1)}/{pad(featured.length)}] {t(p.data.type, lang)}</p>
+          <h3 class="h3"><a href={localePath(lang, `/work/${p.data.slug}`)}>{t(p.data.title, lang)}</a></h3>
+          <p class="work-summary">{t(p.data.summary, lang)}</p>
+          <dl class="meta">
+            <div><dt>{t(ui.work.year, lang)}</dt><dd>{p.data.year}</dd></div>
+            <div><dt>{t(ui.work.role, lang)}</dt><dd>{t(p.data.role, lang)}</dd></div>
+            <div><dt>{t(ui.work.stack, lang)}</dt><dd>{p.data.stack.join(', ')}</dd></div>
+          </dl>
+          <a class="br" href={localePath(lang, `/work/${p.data.slug}`)} aria-label={`${t(ui.work.view, lang)}: ${t(p.data.title, lang)}`}><span aria-hidden="true">[</span>{t(ui.work.view, lang)}<span aria-hidden="true">]</span></a>
+        </div>
+        <figure class="work-cover">
+          <img src={p.data.cover.src} alt="" width={p.data.cover.width} height={p.data.cover.height} loading="lazy" decoding="async" />
+        </figure>
+      </article>
+    ))}
+    {projects.length > 0 && (
+      <div class="work-index hud">
+        <h3 class="label">[{t(ui.sections.workIndex, lang)}]</h3>
+        <table>
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">{t(ui.nav.work, lang)}</th><th scope="col">{t(ui.work.type, lang)}</th><th scope="col">{t(ui.work.year, lang)}</th></tr>
+          </thead>
+          <tbody>
+            {projects.map((p, i) => (
+              <tr>
+                <td>{pad(i + 1)}</td>
+                <td><a href={localePath(lang, `/work/${p.data.slug}`)}>{t(p.data.title, lang)}</a></td>
+                <td>{t(p.data.type, lang)}</td>
+                <td>{p.data.year}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+
+  <!-- SERVIZI -->
+  <section class="services" id="services" data-scene="services" data-log={ui.log.services}>
+    <div class="col-text hud">
+      <p class="label">{label(4, 'services')}</p>
+      <h2 class="h2">{t(ui.sections.servicesTitle, lang)}</h2>
+      <ol class="service-list">
+        {services.map((s, i) => (
+          <li data-node={i}>
+            <h3 class="h4"><span class="idx" aria-hidden="true">{pad(i + 1)}</span>{t(s.data.title, lang)}</h3>
+            <p>{t(s.data.text, lang)}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="skills">
+        <h3 class="label">[{t(ui.cv.skills, lang)}]</h3>
+        <ul class="chips">{profile.skills.map((k) => <li>{t(k, lang)}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESPERIENZA -->
+  <section class="experience pinned" id="experience" data-scene="experience" data-log={ui.log.experience} style={`--steps:${experience.length}`}>
+    <div class="pin">
+      <div class="col-text hud">
+        <p class="label">{label(5, 'experience')}</p>
+        <h2 class="h2">{t(ui.sections.experienceTitle, lang)}</h2>
+        <ol class="timeline">
+          {experience.map((e, i) => (
+            <li class="tl" data-step data-city={e.data.city}>
+              <p class="tl-meta"><span>{pad(i + 1)} / {pad(experience.length)}</span> <span>{formatRange(e.data.start, e.data.end, lang, t(ui.experience.present, lang))}</span> <span>{t(e.data.type === 'work' ? ui.experience.work : ui.experience.education, lang)}</span></p>
+              <h3 class="tl-title">{t(e.data.title, lang)}</h3>
+              <p class="tl-org">{e.data.org} · {t(e.data.place, lang)}</p>
+              {e.data.summary && <p class="tl-summary">{t(e.data.summary, lang)}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section class="stack" id="stack" data-scene="stack" data-log={ui.log.stack}>
+    <div class="col-text hud">
+      <p class="label">{label(6, 'stack')}</p>
+      <div class="stack-groups">
+        {stack.map((g) => (
+          <div class="stack-group">
+            <h3 class="label">{t(g.data.title, lang)}</h3>
+            <ul>{g.data.tools.map((tool) => <li data-tool>{tool}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTATTI -->
+  <section class="contact" id="contact" data-scene="contact" data-log={ui.log.contact}>
+    <div class="col-text hud">
+      <p class="label">{label(7, 'contact')}</p>
+      <h2 class="h2">{t(ui.sections.contactTitle, lang)}</h2>
+      <p class="contact-mail"><a href={`mailto:${settings.email}`}>{settings.email}</a></p>
+      <p class="contact-actions">
+        <button class="br" type="button" data-copy={settings.email} data-copied={t(ui.contact.copied, lang)}><span aria-hidden="true">[</span>{t(ui.contact.copy, lang)}<span aria-hidden="true">]</span></button>
+        {settings.links.map((l) => (
+          <a class="br" href={l.url} rel="noopener" target="_blank"><span aria-hidden="true">[</span>{l.label}<span aria-hidden="true">]</span><span class="vh"> {t(ui.newTab, lang)}</span></a>
+        ))}
+      </p>
+      <p class="contact-based">{t(ui.contact.based, lang)}</p>
+      <p class="vh" role="status" data-copy-status></p>
+    </div>
+  </section>
+
+  <footer class="site-footer" slot="footer">
+    <p>© 2026 {profile.name}. {t(ui.footer.rights, lang)}</p>
+    <p><a href="https://open-meteo.com/" rel="noopener" target="_blank">{t(ui.footer.weather, lang)}</a></p>
+    <p>v{settings.version}</p>
+  </footer>
+</Base>

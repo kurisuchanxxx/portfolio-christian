@@ -1,0 +1,161 @@
+# Esperienza e formazione, in ordine cronologico.
+# La home le mostra come viaggio sulla mappa (dalla più vecchia), /cv dalla più recente.
+# type: work o education. city: la città della tappa in minuscolo (oggi ancona o lisbon).
+# start / end: AAAA-MM oppure solo AAAA. end vuoto = in corso.
+# visible: false la tiene nei dati ma non la mostra né in home né in /cv.
+
+- id: univpm
+  type: education
+  visible: true
+  start: "2019"
+  end: "2022"
+  city: ancona
+  place: { en: "Ancona", it: "Ancona" }
+  org: "Università Politecnica delle Marche"
+  title:
+    en: "BSc in Economics and Business, Faculty of Economics “Giorgio Fuà”"
+    it: "Laurea triennale in Economia e Commercio, Facoltà di Economia “Giorgio Fuà”"
+  points:
+    - en: "ESN and Buddy Project: mentoring for international students."
+      it: "ESN e Buddy Project: mentoring per gli studenti internazionali."
+
+- id: iscte
+  type: education
+  visible: true
+  start: "2021-09"
+  end: "2022-02"
+  city: lisbon
+  place: { en: "Lisbon", it: "Lisbona" }
+  org: "ISCTE – University Institute of Lisbon"
+  title:
+    en: "Erasmus+ exchange"
+    it: "Erasmus+"
+  points:
+    - en: "ESN and the ISCTE basketball team."
+      it: "ESN e squadra di basket dell’ISCTE."
+
+- id: nova
+  type: education
+  visible: true
+  start: "2023"
+  end: "2025"
+  city: lisbon
+  place: { en: "Lisbon", it: "Lisbona" }
+  org: "Nova School of Business and Economics"
+  title:
+    en: "MSc in Management, Innovation & Entrepreneurship"
+    it: "Master in Management, specializzazione Innovation & Entrepreneurship"
+  points:
+    - en: "Thesis on validating a value proposition for restaurant staffing, balancing the needs of workers and employers."
+      it: "Tesi sulla validazione di una value proposition per i problemi di staffing nei ristoranti, bilanciando esigenze di lavoratori e datori di lavoro."
+    - en: "Pitched at the Haddad Entrepreneurship Institute: positive feedback and early interest in an equity investment."
+      it: "Pitch all’Haddad Entrepreneurship Institute, con feedback positivi e un primo interesse a investire in equity."
+
+- id: flexistaff
+  type: work
+  visible: true
+  start: "2024-01"
+  end: "2024-12"
+  city: lisbon
+  place: { en: "Lisbon", it: "Lisbona" }
+  org: "Flexistaff"
+  title:
+    en: "Co-Founder"
+    it: "Co-Founder"
+  summary:
+    en: "Early-stage digital staffing startup for hospitality."
+    it: "Startup early-stage di staffing digitale per l’hospitality."
+  points:
+    - en: "Chose the stack and built the no-code MVP (Bubble, Zapier)."
+      it: "Ha scelto lo stack e costruito l’MVP no-code (Bubble, Zapier)."
+    - en: "About 2,000 stakeholders contacted and 60+ partnerships activated, with a team of 4 for market testing and validation."
+      it: "Circa 2.000 stakeholder contattati e oltre 60 partnership attivate, con un team di 4 persone per test di mercato e validazione."
+
+- id: grizzly
+  type: work
+  visible: true
+  start: "2025-02"
+  end: "2025-05"
+  city: ancona
+  place: { en: "Marche, Italy", it: "Marche" }
+  org: "Grizzly Italia S.p.A."
+  title:
+    en: "Sales Consultant, B2B Enterprise Solutions"
+    it: "Sales Consultant, B2B Enterprise Solutions"
+  points:
+    - en: "Consultative B2B selling to 150+ clients a month, with tailored sales and maintenance solutions."
+      it: "Vendita consulenziale B2B a oltre 150 clienti al mese, con soluzioni di vendita e manutenzione su misura."
+    - en: "Renewals and upselling worth about €150,000 a quarter."
+      it: "Rinnovi e upselling per circa 150.000 euro di fatturato a trimestre."
+
+- id: ctrl-studio
+  type: work
+  visible: true
+  start: "2026-03"
+  end: ""
+  city: ancona
+  place: { en: "Ancona and remote", it: "Ancona e remoto" }
+  org: "Ctrl Studio"
+  url: https://ctrlstudio.it
+  title:
+    en: "Co-Founder & Business Lead"
+    it: "Co-Founder & Business Lead"
+  summary:
+    en: "Digital studio: websites, automations, management software and digital strategy for SMEs, professional firms and technical companies. Two founders and a network of collaborators."
+    it: "Studio digitale: siti web, automazioni, gestionali e strategia digitale per PMI, studi professionali e aziende tecniche. Due founder e una rete di collaboratori."
+  points:
+    - en: "Runs the commercial side: ideal customer profile, outbound engine (Apollo.io, LinkedIn) and pipeline. 10 clients and about €12,000 in revenue in the first 5 months."
+      it: "Gestisce tutta la parte commerciale: cliente ideale, motore di outbound (Apollo.io, LinkedIn) e pipeline. 10 clienti e circa 12.000 euro di fatturato nei primi 5 mesi."
+    - en: "Designed a performance-based acquisition team: 2 sales reps and 1 data analyst on commission or equity, with targets, scripts, qualification criteria and a weekly report. The team closed its first client in 3 weeks."
+      it: "Ha progettato una struttura di acquisizione a performance: 2 commerciali e 1 data analyst a provvigione o equity, con obiettivi, script, criteri di qualifica e report settimanale. Il primo cliente è stato chiuso dalla struttura in 3 settimane."
+    - en: "Led about 8 client projects end to end (web, e-commerce, brand identity), from scoping and pricing to handoff, coordinating 3 collaborators with no fixed costs."
+      it: "Ha seguito end to end circa 8 progetti cliente (web, e-commerce, brand identity), dallo scoping al prezzo all’handoff, coordinando 3 collaboratori senza costi fissi."
+    - en: "Built in-house automations and AI tools (SEO and AEO audits, internal ERP and CMS, lead scraping) that cut prospecting and delivery time by about 60%."
+      it: "Ha costruito automazioni e strumenti AI interni (audit SEO e AEO, ERP e CMS interni, lead scraping) che hanno ridotto di circa il 60% i tempi di prospecting e delivery."
+
+- id: clion
+  type: work
+  visible: true
+  start: "2026-04"
+  end: ""
+  city: ancona
+  place: { en: "Ancona", it: "Ancona" }
+  org: "Clion S.p.A."
+  title:
+    en: "Business Development Partner"
+    it: "Business Development Partner"
+  summary:
+    en: "Software house in the Marche region building ERP management systems."
+    it: "Software house marchigiana di gestionali ERP."
+  points:
+    - en: "Outbound and lead generation for the ERP line on a commission-based co-referral agreement: target lists, multichannel outreach, qualification and handover to the sales director. 15 qualified conversations and 6 opportunities in the pipeline."
+      it: "Outbound e lead generation per la linea ERP con accordo di co-referral a provvigione: target list, outreach multicanale, qualifica e passaggio al direttore commerciale. 15 conversazioni qualificate e 6 opportunità in pipeline."
+    - en: "Sells a technically complex product to industrial SMEs: finds the bottlenecks between production, warehouse and administration and turns them into a business case for owners and production managers."
+      it: "Vende un prodotto tecnicamente complesso a PMI industriali: individua i punti di blocco tra produzione, magazzino e amministrazione e li traduce in un business case per titolari e responsabili di produzione."
+
+# Esperienze precedenti: nei dati, ma spente.
+- id: accounting-intern
+  type: work
+  visible: false
+  start: "2022-02"
+  end: "2022-07"
+  city: ancona
+  place: { en: "[DA COMPILARE]", it: "[DA COMPILARE]" }
+  org: "[DA COMPILARE] studio di consulenza societaria e tributaria"
+  title:
+    en: "Accounting Intern"
+    it: "Accounting Intern"
+  points: []
+
+- id: mondadori
+  type: work
+  visible: false
+  start: "2018"
+  end: "2018"
+  city: ancona
+  place: { en: "[DA COMPILARE]", it: "[DA COMPILARE]" }
+  org: "Mondadori"
+  title:
+    en: "Sales Assistant (summer)"
+    it: "Sales Assistant (estate)"
+  points: []

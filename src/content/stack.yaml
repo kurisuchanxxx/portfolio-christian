@@ -1,0 +1,21 @@
+# Stack e strumenti, per gruppo. Ogni strumento è un modulo di cubi nella scena.
+
+- id: web
+  title: { en: "Web", it: "Web" }
+  tools: [Webflow, Astro, Sanity, WordPress]
+
+- id: infra
+  title: { en: "Infrastructure & data", it: "Infrastruttura e dati" }
+  tools: [GitHub, Vercel, Cloudflare, Supabase, Firebase]
+
+- id: ai
+  title: { en: "AI & automation", it: "AI e automazione" }
+  tools: [Claude Code, Cursor, n8n, Python]
+
+- id: design
+  title: { en: "Design & apps", it: "Design e app" }
+  tools: [Figma, Canva, Xcode]
+
+- id: sales
+  title: { en: "Sales", it: "Vendita" }
+  tools: [Apollo.io, LinkedIn]

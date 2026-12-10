@@ -1,0 +1,74 @@
+# Chi è Christian: hero, manifesto e intestazione del CV.
+
+name: Christian Ray Lantieri
+firstName: Christian
+
+# Hero. Il saluto resta fisso, la riga sotto ruota tra i ruoli.
+greeting:
+  en: "Hi, I’m Christian,"
+  it: "Ciao, sono Christian,"
+
+# Ruoli che ruotano sotto il saluto, nell'ordine.
+# Il primo è quello mostrato all'apertura, con reduced motion e senza JavaScript.
+roles:
+  - en: Co-founder of Ctrl Studio
+    it: Co-founder di Ctrl Studio
+  - en: builder
+    it: builder
+  - en: designer
+    it: designer
+  - en: tech lead
+    it: tech lead
+  - en: AI enthusiast
+    it: appassionato di AI
+  - en: tattooer
+    it: tatuatore
+  # Aggiungi qui altri ruoli: ruotano nell'ordine in cui li scrivi.
+
+# La frase dell'hero.
+intro:
+  en: "I build and sell digital products for small and mid-sized businesses, from the brand to the last automation."
+  it: "Costruisco e vendo prodotti digitali per le PMI, dal brand all’ultima automazione."
+
+# Manifesto, o bio breve.
+about:
+  title:
+    en: "I build it, then I sell it."
+    it: "Lo costruisco, poi lo vendo."
+  paragraphs:
+    - en: "I’m from Ancona. More than two years in Lisbon got me hooked on building companies and digital products, and a Master’s in Management at Nova SBE, focused on innovation and entrepreneurship, gave that instinct a method."
+      it: "Vengo da Ancona. Più di due anni a Lisbona mi hanno fatto innamorare della creazione d’impresa e dei prodotti digitali, e un master in Management alla Nova SBE, con specializzazione in innovazione e imprenditorialità, ha dato un metodo a quell’istinto."
+    - en: "Today I connect strategy, communication and technical infrastructure for small and mid-sized businesses. I work both sides of a product: I build it, from websites to management software, automations and AI tools, and I sell it, from the first outbound message to the handoff."
+      it: "Oggi collego strategia, comunicazione e infrastruttura tecnica per le PMI. Lavoro su entrambi i lati di un prodotto: lo costruisco, dai siti ai gestionali, alle automazioni e agli strumenti AI, e lo vendo, dal primo messaggio di outbound fino all’handoff."
+    - en: "I’m a vibecoder: I build with Claude Code and Cursor, so a network of freelancers can deliver with the capacity of an agency."
+      it: "Sono un vibecoder: costruisco con Claude Code e Cursor, così una rete di freelance lavora con la capacità di un’agenzia."
+
+# Intestazione e profilo della pagina /cv.
+cv:
+  headline:
+    en: "Co-founder of Ctrl Studio · Digital products and B2B business development"
+    it: "Co-founder di Ctrl Studio · Prodotti digitali e business development B2B"
+  summary:
+    en: "Co-founder of Ctrl Studio, a digital studio in Ancona building websites, management software, automations and AI tools for small and mid-sized businesses. I run the commercial side, from ideal customer profile and outbound to pipeline, and I build: no-code and code, with Claude Code and Cursor. MSc in Management (Innovation & Entrepreneurship) from Nova SBE, Lisbon."
+    it: "Co-founder di Ctrl Studio, studio digitale di Ancona che costruisce siti, gestionali, automazioni e strumenti AI per le PMI. Seguo la parte commerciale, dal cliente ideale all’outbound alla pipeline, e costruisco: no-code e codice, con Claude Code e Cursor. Master in Management (Innovation & Entrepreneurship) alla Nova SBE di Lisbona."
+
+# Competenze business: lista sotto i servizi e in /cv.
+skills:
+  - { en: "B2B business development", it: "Business development B2B" }
+  - { en: "Outbound", it: "Outbound" }
+  - { en: "Consultative selling", it: "Vendita consulenziale" }
+  - { en: "Pricing and scoping", it: "Pricing e scoping" }
+  - { en: "Customer development", it: "Customer development" }
+  - { en: "Pitching", it: "Pitching" }
+
+languages:
+  - name: { en: Italian, it: Italiano }
+    level: { en: Native, it: Madrelingua }
+  - name: { en: English, it: Inglese }
+    level: { en: "C1 (IELTS)", it: "C1 (IELTS)" }
+  - name: { en: Portuguese, it: Portoghese }
+    level: { en: "B1/A2", it: "B1/A2" }
+
+interests:
+  en: "Startups and innovation, product building, vibecoding, social projects, backpacking, snowboarding and surfing, basketball."
+  it: "Startup e innovazione, product building, vibecoding, progetti sociali, backpacking, snowboard e surf, basket."

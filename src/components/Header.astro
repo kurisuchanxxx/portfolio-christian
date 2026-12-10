@@ -1,0 +1,56 @@
+---
+import { t, localePath, type Lang } from '../lib/i18n';
+import type { Site } from '../lib/site';
+
+interface Props { site: Site; lang: Lang; path: string; page: 'home' | 'case' | 'cv' }
+const { site, lang, path, page } = Astro.props;
+const { ui, settings, profile } = site;
+const home = localePath(lang, '/');
+const isCv = page === 'cv';
+const nav = [
+  { id: 'work', label: t(ui.nav.work, lang) },
+  { id: 'about', label: t(ui.nav.about, lang) },
+  { id: 'contact', label: t(ui.nav.contact, lang) },
+];
+---
+
+<header class="sys-header">
+  <a class="sys-id" href={home}>
+    <span class="sys-name">{profile.name}</span>
+    <span class="sys-ver">Portfolio v{settings.version}</span>
+  </a>
+
+  <nav class="sys-nav" aria-label={t(ui.nav.primary, lang)}>
+    <ul>
+      {nav.map((n) => (
+        <li>
+          <a class="br" href={`${home}#${n.id}`}><span aria-hidden="true">[</span>{n.label}<span aria-hidden="true">]</span></a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="sys-tools">
+    {isCv ? (
+      <a class="br sys-switch" href={home}><span aria-hidden="true">[</span>{t(ui.nav.portfolio, lang)}<span aria-hidden="true">]</span></a>
+    ) : (
+      <a class="br sys-switch" href={localePath(lang, '/cv')}><span aria-hidden="true">[</span>{t(ui.nav.cv, lang)}<span aria-hidden="true">]</span></a>
+    )}
+    <div class="sys-lang" role="group" aria-label={t(ui.nav.language, lang)}>
+      <a href={localePath('en', path)} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+      <span aria-hidden="true">|</span>
+      <a href={localePath('it', path)} hreflang="it" lang="it" aria-current={lang === 'it' ? 'true' : undefined}>IT</a>
+    </div>
+    <button class="br sys-cmd" type="button" data-cmd-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+      <span aria-hidden="true">[</span><span class="sys-cmd-key" data-cmd-key>⌘K</span><span class="sys-cmd-menu">{t(ui.nav.menu, lang)}</span><span aria-hidden="true">]</span>
+      <span class="vh">{t(ui.menu.label, lang)}</span>
+    </button>
+  </div>
+
+  {settings.status.open && (
+    <p class="sys-status">
+      <span class="sys-check" aria-hidden="true">[x]</span>
+      <span>{t(settings.status.label, lang)}</span>
+    </p>
+  )}
+</header>

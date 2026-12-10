@@ -1,0 +1,109 @@
+# Numeri chiave. Ogni numero ha la sua fonte e non si mescola con gli altri.
+# visible: false lo tiene nei dati ma non lo mostra.
+# value / to: numeri senza separatori, il sito li formatta per lingua.
+# prefix / suffix / toSuffix: segni attorno al numero (~, %, +, €).
+# unit: quante unità vale un cubo nella scena (default 1). Se è più di 1, la scala compare accanto
+# alla fonte, per esempio 1 ■ = 1.000. Le percentuali usano sempre una griglia di 100 cubi.
+
+- id: ctrl-clients
+  visible: true
+  value: 10
+  label:
+    en: "clients in Ctrl Studio’s first five months"
+    it: "clienti nei primi cinque mesi di Ctrl Studio"
+  source:
+    en: "CV · Ctrl Studio, 2026"
+    it: "CV · Ctrl Studio, 2026"
+
+- id: time-saved
+  visible: true
+  prefix: "~"
+  value: 60
+  suffix: "%"
+  label:
+    en: "less time on prospecting and delivery, thanks to in-house automations and AI tools"
+    it: "di tempo in meno su prospecting e delivery, grazie ad automazioni e strumenti AI interni"
+  source:
+    en: "CV · Ctrl Studio, 2026"
+    it: "CV · Ctrl Studio, 2026"
+
+- id: ctrl-impressions
+  visible: true
+  value: 68313
+  unit: 1000
+  label:
+    en: "Google impressions for ctrlstudio.it in three months"
+    it: "impression su Google per ctrlstudio.it in tre mesi"
+  source:
+    en: "Google Search Console · Aug–Nov 2026"
+    it: "Google Search Console · ago–nov 2026"
+
+- id: clion-pipeline
+  visible: true
+  value: 15
+  to: 6
+  label:
+    en: "qualified conversations turned into 6 opportunities in the pipeline for Clion’s ERP line"
+    it: "conversazioni qualificate diventate 6 opportunità in pipeline per la linea ERP di Clion"
+  source:
+    en: "CV · Clion S.p.A., 2026"
+    it: "CV · Clion S.p.A., 2026"
+
+- id: flexistaff-reach
+  visible: true
+  prefix: "~"
+  value: 2000
+  unit: 20
+  to: 60
+  toSuffix: "+"
+  label:
+    en: "stakeholders contacted, 60+ partnerships activated"
+    it: "stakeholder contattati, oltre 60 partnership attivate"
+  source:
+    en: "CV · Flexistaff, Lisbon 2024"
+    it: "CV · Flexistaff, Lisbona 2024"
+
+# Spenti: si accendono con visible: true.
+- id: ctrl-revenue
+  visible: false
+  prefix: "~€"
+  value: 12000
+  label:
+    en: "revenue in Ctrl Studio’s first five months"
+    it: "di fatturato nei primi cinque mesi di Ctrl Studio"
+  source:
+    en: "CV · Ctrl Studio, 2026"
+    it: "CV · Ctrl Studio, 2026"
+
+- id: ctrl-projects
+  visible: false
+  prefix: "~"
+  value: 8
+  label:
+    en: "client projects delivered end to end"
+    it: "progetti cliente seguiti end to end"
+  source:
+    en: "CV · Ctrl Studio, 2026"
+    it: "CV · Ctrl Studio, 2026"
+
+- id: grizzly-clients
+  visible: false
+  value: 150
+  suffix: "+"
+  label:
+    en: "B2B clients a month in consultative sales"
+    it: "clienti B2B al mese in vendita consulenziale"
+  source:
+    en: "CV · Grizzly Italia, 2025"
+    it: "CV · Grizzly Italia, 2025"
+
+- id: grizzly-revenue
+  visible: false
+  prefix: "~€"
+  value: 150000
+  label:
+    en: "a quarter in renewals and upselling"
+    it: "a trimestre tra rinnovi e upselling"
+  source:
+    en: "CV · Grizzly Italia, 2025"
+    it: "CV · Grizzly Italia, 2025"

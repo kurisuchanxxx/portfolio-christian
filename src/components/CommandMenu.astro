@@ -1,0 +1,94 @@
+---
+import { t, localePath, type Lang } from '../lib/i18n';
+import type { Site } from '../lib/site';
+
+interface Props { site: Site; lang: Lang; path: string }
+const { site, lang, path } = Astro.props;
+const { ui, settings, projects } = site;
+const home = localePath(lang, '/');
+const other: Lang = lang === 'en' ? 'it' : 'en';
+
+type Item = { label: string; action: 'href' | 'copy' | 'motion' | 'external'; value?: string; hint?: string; keywords?: string };
+const groups: { title: string; items: Item[] }[] = [
+  {
+    title: t(ui.menu.goTo, lang),
+    items: [
+      { label: t(ui.menu.home, lang), action: 'href', value: home, hint: '/' },
+      { label: t(ui.sections.about, lang), action: 'href', value: `${home}#about`, hint: '01' },
+      { label: t(ui.sections.numbers, lang), action: 'href', value: `${home}#numbers`, hint: '02' },
+      { label: t(ui.sections.work, lang), action: 'href', value: `${home}#work`, hint: '03' },
+      { label: t(ui.sections.services, lang), action: 'href', value: `${home}#services`, hint: '04' },
+      { label: t(ui.sections.experience, lang), action: 'href', value: `${home}#experience`, hint: '05' },
+      { label: t(ui.sections.stack, lang), action: 'href', value: `${home}#stack`, hint: '06' },
+      { label: t(ui.sections.contact, lang), action: 'href', value: `${home}#contact`, hint: '07' },
+    ],
+  },
+  {
+    title: t(ui.menu.pages, lang),
+    items: [
+      { label: t(ui.menu.openCv, lang), action: 'href', value: localePath(lang, '/cv'), hint: '/cv', keywords: 'cv resume curriculum' },
+      ...projects.map((p) => ({ label: t(p.data.title, lang), action: 'href' as const, value: localePath(lang, `/work/${p.data.slug}`), hint: p.data.year })),
+    ],
+  },
+  {
+    title: t(ui.menu.actions, lang),
+    items: [
+      { label: t(ui.contact.copy, lang), action: 'copy', value: settings.email, hint: settings.email, keywords: 'email mail contact' },
+      { label: t(ui.menu.switchLang, lang), action: 'href', value: localePath(other, path), hint: other.toUpperCase(), keywords: 'language lingua english italiano' },
+      { label: t(ui.menu.reduceMotion, lang), action: 'motion', hint: 'a11y', keywords: 'motion animation movimento animazioni accessibility' },
+    ],
+  },
+  {
+    title: t(ui.menu.links, lang),
+    items: settings.links.map((l) => ({ label: l.label, action: 'external' as const, value: l.url, hint: '↗' })),
+  },
+];
+let index = 0;
+---
+
+<dialog class="cmd" data-cmd aria-label={t(ui.menu.label, lang)} data-label-reduce={t(ui.menu.reduceMotion, lang)} data-label-restore={t(ui.menu.restoreMotion, lang)} data-label-copied={t(ui.contact.copied, lang)}>
+  <div class="cmd-box">
+    <div class="cmd-head">
+      <span class="cmd-prompt" aria-hidden="true">&gt;</span>
+      <input
+        class="cmd-input"
+        type="text"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmd-list"
+        aria-autocomplete="list"
+        aria-label={t(ui.menu.label, lang)}
+        placeholder={t(ui.menu.placeholder, lang)}
+        autocomplete="off"
+        spellcheck="false"
+        data-cmd-input
+      />
+      <span class="cmd-esc" aria-hidden="true">ESC</span>
+    </div>
+    <ul class="cmd-list" id="cmd-list" role="listbox" aria-label={t(ui.menu.label, lang)} data-cmd-list>
+      {groups.map((g) => (
+        <>
+          <li class="cmd-group" role="presentation" data-cmd-group>{g.title}</li>
+          {g.items.map((it) => (
+            <li
+              class="cmd-item"
+              role="option"
+              id={`cmd-opt-${index++}`}
+              aria-selected="false"
+              data-cmd-item
+              data-action={it.action}
+              data-value={it.value}
+              data-keywords={`${it.label} ${it.keywords ?? ''} ${g.title}`.toLowerCase()}
+            >
+              <span class="cmd-label" data-cmd-label>{it.label}</span>
+              {it.hint && <span class="cmd-hint">{it.hint}</span>}
+            </li>
+          ))}
+        </>
+      ))}
+    </ul>
+    <p class="cmd-empty" data-cmd-empty hidden>{t(ui.menu.empty, lang)}</p>
+    <p class="cmd-foot" aria-hidden="true">{t(ui.menu.hint, lang)}</p>
+    <p class="vh" role="status" data-cmd-status></p>
+  </div>
+</dialog>

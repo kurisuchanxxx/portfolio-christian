@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<rect width="1000" height="1000" fill="#DDE1E7"/>
+<line x1="0" y1="0" x2="0" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="0" x2="1000" y2="0" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="83" y1="0" x2="83" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="83" x2="1000" y2="83" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="167" y1="0" x2="167" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="167" x2="1000" y2="167" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="250" y1="0" x2="250" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="250" x2="1000" y2="250" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="333" y1="0" x2="333" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="333" x2="1000" y2="333" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="417" y1="0" x2="417" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="417" x2="1000" y2="417" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="500" y1="0" x2="500" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="500" x2="1000" y2="500" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="583" y1="0" x2="583" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="583" x2="1000" y2="583" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="667" y1="0" x2="667" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="667" x2="1000" y2="667" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="750" y1="0" x2="750" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="750" x2="1000" y2="750" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="833" y1="0" x2="833" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="833" x2="1000" y2="833" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="917" y1="0" x2="917" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="917" x2="1000" y2="917" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="1000" y1="0" x2="1000" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="1000" x2="1000" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<line x1="0" y1="0" x2="1000" y2="1000" stroke="#C3C9D1" stroke-width="2"/><line x1="1000" y1="0" x2="0" y2="1000" stroke="#C3C9D1" stroke-width="2"/>
+<text x="500" y="944" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="35" fill="#4F5763" letter-spacing="2">[DA COMPILARE] 1:1</text>
+</svg>
