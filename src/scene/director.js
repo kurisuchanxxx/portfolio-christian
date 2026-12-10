@@ -6,6 +6,7 @@
 // schermata segue la sua immagine nella pagina. La scena legge i dati solo dall'HTML: non porta mai
 // contenuto che non sia già nella pagina.
 import * as S from './shapes.js';
+import { wipe } from './wipe.js';
 
 const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
 
@@ -16,39 +17,40 @@ const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
  */
 const SHAPES = {
   hero: ({ mobile }) => ({ ...S.core({ mobile }), mouse: 0.6 }),
-  about: ({ mobile, step }) => ({ ...S.page({ mobile, step }), mouse: 0.4 }),
-  numbers: ({ mobile, step, data }) => ({ ...S.number({ mobile, data: data.stats[step] ?? {} }), mouse: 0.5 }),
+  about: ({ mobile, step }) => ({ ...S.withCore(S.page({ mobile, step }), { mobile, size: 0.2 }), mouse: 0.4 }),
+  numbers: ({ mobile, step, data }) => ({ ...S.withCore(S.number({ mobile, data: data.stats[step] ?? {} }), { mobile, size: 0.24 }), mouse: 0.5 }),
   work: ({ mobile, step, data }) => ({ ...S.screen({ mobile, sample: data.samples[step] }), mouse: 0.35 }),
-  services: ({ mobile, data }) => ({ ...S.graph({ mobile, count: data.services }), mouse: 0.4, alpha: mobile ? 0.4 : 1 }),
-  experience: ({ mobile, step, data }) => ({ ...S.map({ mobile, city: data.cities[step] }), mouse: 0.3 }),
-  stack: ({ mobile, data }) => ({ ...S.modules({ mobile, groups: data.groups }), mouse: 0.45, alpha: mobile ? 0.4 : 1 }),
-  contact: () => ({ ...S.beacon(), mouse: 0.8 }),
+  services: ({ mobile, data }) => ({ ...S.withCore(S.graph({ mobile, count: data.services }), { mobile, size: 0.2 }), mouse: 0.4, alpha: mobile ? 0.4 : 1 }),
+  experience: ({ mobile, step, data }) => ({ ...S.withCore(S.map({ mobile, city: data.cities[step] }), { mobile, size: 0.12, ring: 0.62 }), mouse: 0.3 }),
+  stack: ({ mobile, data }) => ({ ...S.withCore(S.modules({ mobile, groups: data.groups }), { mobile, size: 0.22 }), mouse: 0.45, alpha: mobile ? 0.4 : 1 }),
+  contact: ({ mobile }) => ({ ...S.withCore(S.beacon(), { mobile, size: 0.75, ring: 1.6 }), mouse: 0.8 }),
 };
 
 /**
  * Dove sta la forma: [centro x, centro y, larghezza, altezza] in frazioni della vista
  * (0,0 è il centro dello schermo; x e y vanno da -0.5 a 0.5).
+ * Desktop: la scena occupa quasi tutto lo schermo, il testo sta nei pannelli sopra di lei.
  */
 const LAYOUT = {
   desktop: {
     hero: [0.2, 0.0, 0.42, 0.62],
-    about: [0.2, -0.02, 0.5, 0.74],
-    numbers: [0.2, 0.0, 0.48, 0.68],
-    services: [0.21, 0.0, 0.5, 0.7],
-    experience: [0.2, -0.02, 0.58, 0.8],
-    stack: [0.2, 0.02, 0.46, 0.72],
-    contact: [0.24, 0.02, 0.3, 0.4],
-    default: [0.2, 0, 0.5, 0.66],
+    about: [0.1, 0.0, 0.74, 0.8],
+    numbers: [0.1, 0.0, 0.7, 0.8],
+    services: [0.1, 0.0, 0.74, 0.8],
+    experience: [0.06, 0.02, 0.92, 0.86],
+    stack: [0.1, 0.0, 0.7, 0.8],
+    contact: [0.0, 0.16, 0.62, 0.56],
+    default: [0.1, 0, 0.7, 0.8],
   },
   mobile: {
     hero: [0, 0.135, 1, 0.37],
-    about: [0, 0.29, 0.74, 0.3],
-    numbers: [0, 0.29, 0.9, 0.28],
-    services: [0, 0.27, 0.9, 0.34],
-    experience: [0, 0.29, 0.98, 0.32],
-    stack: [0, 0.27, 0.8, 0.34],
-    contact: [0.22, 0.3, 0.42, 0.22],
-    default: [0, 0.22, 0.9, 0.36],
+    about: [0, 0.27, 0.86, 0.34],
+    numbers: [0, 0.27, 0.94, 0.34],
+    services: [0, 0.25, 0.94, 0.38],
+    experience: [0, 0.31, 0.94, 0.3],
+    stack: [0, 0.25, 0.86, 0.38],
+    contact: [0, 0.24, 0.9, 0.36],
+    default: [0, 0.22, 0.9, 0.38],
   },
 };
 
@@ -139,11 +141,14 @@ export function createDirector({ engine, ScrollTrigger, log }) {
     return { anchor: [cx * W, cy * H, 0], fit };
   }
 
+  let wipes = 0;
   function activate(name, el, { quiet = false, step } = {}) {
     const s = step ?? steps.get(name) ?? 0;
     const key = keyOf(name, s);
     if (key === current) return;
     current = key;
+    // cambio di sezione (non di passo): barre o pixel, alternati
+    if (!quiet && currentName && currentName !== name) wipe(++wipes % 2 ? 'bars' : 'pixels');
     currentName = name;
     currentEl = el;
     const shape = shapeFor(name, s);

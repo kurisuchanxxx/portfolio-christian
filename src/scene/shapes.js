@@ -18,6 +18,8 @@
 // centro della forma (che quindi deve stare in 0,0,0). Una forma può avere polys: poliedri in vetro,
 //   [{ type: 'tetra'|'octa'|'ico'|'dodeca', x, y, z, s, o, spin, ax, ay, az, orbit, ox, oy, oz, rx, ry, rz, ang }]
 
+import { LAND, LAND_W, LAND_H } from './land.js';
+
 export function rng(seed = 1) {
   let a = seed >>> 0;
   return () => {
@@ -395,51 +397,55 @@ export function graph({ mobile = false, count = 5 } = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Esperienza: una mappa a linea sottile (coste di Portogallo,        */
-/* Spagna, Francia del sud e Italia, a schizzo), l'arco Lisbona ↔     */
-/* Ancona, e una pila di cubi che si posa sulla città della tappa.    */
+/* Esperienza: il mondo a continenti pieni, in cubi grigio scuro,     */
+/* l'arco Lisbona ↔ Ancona e una pila di cubi sulla città della tappa. */
 /* ------------------------------------------------------------------ */
-const COAST = [
-  // Atlantico: dalla Bretagna alla Galizia, poi giù lungo il Portogallo e il sud della Spagna, il Mediterraneo
-  // fino a Genova e l'Italia intorno, fino a Trieste
-  [[-2.2, 47.2], [-1.2, 46.2], [-1.4, 44.5], [-1.8, 43.4], [-3.8, 43.5], [-5.8, 43.6], [-8.0, 43.7], [-9.0, 43.0],
-   [-8.8, 42.0], [-8.9, 40.5], [-9.4, 39.0], [-9.1, 38.7], [-8.8, 38.0], [-8.9, 37.0], [-7.4, 37.2], [-6.3, 36.8],
-   [-5.6, 36.0], [-4.4, 36.7], [-2.1, 36.7], [-0.7, 37.6], [-0.3, 38.5], [0.2, 39.0], [-0.3, 39.5], [0.9, 40.7],
-   [2.2, 41.4], [3.2, 41.9], [3.1, 42.5], [4.0, 43.5], [4.8, 43.4], [6.0, 43.1], [7.3, 43.7], [8.5, 44.3],
-   [9.8, 44.0], [10.3, 43.5], [10.5, 42.9], [11.1, 42.4], [12.3, 41.7], [13.0, 41.2], [14.2, 40.8], [15.0, 40.2],
-   [15.7, 39.9], [16.1, 38.9], [15.7, 38.2], [16.1, 38.0], [16.6, 38.4], [17.1, 39.0], [16.6, 39.7], [17.2, 40.4],
-   [18.0, 40.2], [18.5, 40.1], [18.0, 40.6], [16.9, 41.2], [16.0, 41.4], [15.9, 41.9], [14.7, 42.1], [13.9, 42.7],
-   [13.6, 43.5], [12.4, 44.2], [12.3, 45.0], [12.5, 45.5], [13.6, 45.7]],
-  // Sicilia, Sardegna, Corsica
-  [[12.4, 37.8], [13.3, 38.2], [15.6, 38.3], [15.1, 37.3], [15.1, 36.7], [14.3, 37.0], [12.6, 37.6]],
-  [[8.4, 39.0], [8.4, 40.6], [9.2, 41.2], [9.8, 40.9], [9.6, 39.2], [9.0, 39.1]],
-  [[8.6, 41.4], [9.3, 41.4], [9.5, 42.8], [8.6, 42.3]],
-];
 export const CITIES = { lisbon: [-9.14, 38.72], ancona: [13.52, 43.62] };
-const geo = ([lon, lat]) => [(lon - 4.5) * 0.755 * 1.1, (lat - 41.6) * 1.1];
+let landBits = null;
+function land() {
+  if (!landBits) landBits = Uint8Array.from(atob(LAND), (c) => c.charCodeAt(0));
+  return landBits;
+}
+const isLand = (lon, lat) => {
+  const c = Math.floor(lon + 180), r = Math.floor(90 - lat);
+  if (c < 0 || c >= LAND_W || r < 0 || r >= LAND_H) return false;
+  const k = r * LAND_W + c;
+  return ((land()[k >> 3] >> (k & 7)) & 1) === 1;
+};
 
-export function map({ mobile = false, city = 'ancona', from = null } = {}) {
+export function map({ mobile = false, city = 'ancona' } = {}) {
+  const r = rng(17);
   const pts = [], links = [];
-  COAST.forEach((line, k) => polyline(pts, links, line.map((q) => [...geo(q), 0]), { close: k > 0, step: mobile ? 0.6 : 0.42, s: 0.15, e: 0.85, o0: 0, o1: 0.55 }));
-  // l'arco tra le due città, che si alza verso chi guarda
+  // una cella ogni `st` gradi; la cella è terra se lo è almeno metà dei suoi gradi
+  const st = mobile ? 5 : 3;
+  const geo = ([lon, lat]) => [lon / st, lat / st];
+  for (let lat = 72; lat > -56; lat -= st) {
+    for (let lon = -180; lon < 180; lon += st) {
+      let n = 0;
+      for (let i = 0; i < st; i++) for (let j = 0; j < st; j++) n += isLand(lon + j + 0.5, lat - i - 0.5);
+      if (n * 2 < st * st) continue;
+      const [x, y] = geo([lon + st / 2, lat - st / 2]);
+      // entrano da ovest a est, come una scansione
+      const p = P(x, y, 0, 0.9, 1, -1, ((lon + 180) / 360) * 0.75 + r() * 0.12);
+      p.tone = 1;
+      pts.push(p);
+    }
+  }
+  // l'arco tra le due città, alto sopra la mappa
   const L = geo(CITIES.lisbon), A = geo(CITIES.ancona);
   const arc = [];
-  for (let k = 0; k <= 24; k++) {
-    const t = k / 24;
-    arc.push([L[0] + (A[0] - L[0]) * t, L[1] + (A[1] - L[1]) * t, Math.sin(t * Math.PI) * 4.2]);
+  for (let k = 0; k <= 28; k++) {
+    const t = k / 28;
+    arc.push([L[0] + (A[0] - L[0]) * t, L[1] + (A[1] - L[1]) * t + Math.sin(t * Math.PI) * 2.2, 0.6 + Math.sin(t * Math.PI) * 4.5]);
   }
-  polyline(pts, links, arc, { step: 0.5, s: 0.13, e: 0.65, o0: 0.45, o1: 0.7 });
-  // le due città: un piccolo segno
-  for (const c of Object.values(CITIES)) { const [x, y] = geo(c); pts.push(P(x, y, 0.25, 0.5, 1, -1, 0.6)); }
-  // la tappa: una pila di cubi sulla città, con il cubo blu in cima
+  polyline(pts, links, arc, { step: 0.45, s: 0.16, e: 1, o0: 0.7, o1: 0.9 });
+  for (const c of Object.values(CITIES)) { const [x, y] = geo(c); pts.push(P(x, y, 0.8, 0.7, 1, -1, 0.8)); }
+  // la tappa: una pila di cubi chiari sulla città, con il cubo blu in cima
   const [cx, cy] = geo(CITIES[city] ?? CITIES.ancona);
-  const N = mobile ? 8 : 14;
-  for (let k = 0; k < N; k++) {
-    const lvl = Math.floor(k / 4), q = k % 4;
-    pts.push(P(cx + ((q % 2) - 0.5) * 0.62, cy + (Math.floor(q / 2) - 0.5) * 0.62, 0.5 + lvl * 0.62, 0.56, 1, -1, 0.75 + (k / N) * 0.25));
-  }
-  pts.push(P(cx, cy, 0.9 + Math.ceil(N / 4) * 0.62, 0.62, 2, -1, 1));
-  return { ...finish(pts, { rot: [-0.62, 0.0, 0], spin: 0, lift: 4.5, liftDir: [0, 0, 1], tilt: 0.12, blink: true }), links };
+  const H = mobile ? 4 : 6;
+  for (let k = 0; k < H; k++) pts.push(P(cx, cy, 1.4 + k * 0.95, 0.85, 1, -1, 0.85 + (k / H) * 0.15));
+  pts.push(P(cx, cy, 1.6 + H * 0.95, 1.05, 2, -1, 1));
+  return { ...finish(pts, { rot: [-0.42, 0.0, 0], spin: 0, lift: 3, liftDir: [0, 0, 1], tilt: 0.1, blink: true }), links };
 }
 
 /* ------------------------------------------------------------------ */
@@ -465,6 +471,44 @@ export function modules({ mobile = false, groups = [4, 5, 4, 3, 2] } = {}) {
     }
   }
   return { ...finish(pts, { rot: [0.42, -0.62, 0], spin: 0, lift: 2.5, tilt: 0.22 }), links: [] };
+}
+
+/* ------------------------------------------------------------------ */
+/* Nucleo condiviso: ogni sezione porta con sé il nucleo di poliedri  */
+/* dell'hero e uno o due anelli in orbita intorno alla sua forma,     */
+/* così la scena resta una sola che si trasforma lungo la pagina.     */
+/* size: raggio del nucleo rispetto alla forma; ring: raggio degli    */
+/* anelli rispetto alla forma (0 = senza anelli).                     */
+/* ------------------------------------------------------------------ */
+export function withCore(shape, { mobile = false, size = 0.22, ring = 0.92, seed = 23 } = {}) {
+  const r = rng(seed);
+  const b = shape.bounds;
+  const R = Math.max(b.w, b.h) / 2;
+  const c = (R * size) / 5;
+  const polys = core({ mobile }).polys.slice(0, mobile ? 5 : 9)
+    .map((p) => ({ ...p, x: p.x * c, y: p.y * c, z: p.z * c, s: p.s * c }));
+  const pts = [...shape.pts];
+  if (ring > 0) {
+    const rings = mobile ? [{ k: 1, tx: 0.32, tz: 0.12, w: 0.07 }] : [{ k: 1, tx: 0.32, tz: 0.12, w: 0.07 }, { k: 0.78, tx: -0.5, tz: -0.2, w: -0.05 }];
+    rings.forEach((g, gi) => {
+      const RR = R * ring * g.k;
+      const cs = Math.max(0.2, R * 0.03);
+      const cx = Math.cos(g.tx), sx = Math.sin(g.tx), cz = Math.cos(g.tz), sz = Math.sin(g.tz);
+      const rot = (x, y, z) => { const y1 = y * cx - z * sx, z1 = y * sx + z * cx; return [x * cz - y1 * sz, x * sz + y1 * cz, z1]; };
+      const axis = rot(0, 1, 0);
+      const n = Math.min(mobile ? 70 : 120, Math.floor((Math.PI * 2 * RR) / (cs * 1.7)));
+      const dash = 7 + Math.floor(r() * 8), gap = 2 + Math.floor(r() * 3);
+      for (let k = 0; k < n; k++) {
+        if (k % (dash + gap) >= dash) continue;
+        const a = (k / n) * Math.PI * 2;
+        const [x, y, z] = rot(Math.cos(a) * RR, 0, Math.sin(a) * RR);
+        const p = P(x, y, z, cs, 0.75, -1, 0.5 + gi * 0.2 + (k / n) * 0.2);
+        p.orbit = [axis[0], axis[1], axis[2], g.w];
+        pts.push(p);
+      }
+    });
+  }
+  return { ...shape, pts, polys, glow: shape.glow ?? 0.24, glowSize: shape.glowSize ?? R * 1.1, open: shape.open ?? R * 0.3 };
 }
 
 /* ------------------------------------------------------------------ */

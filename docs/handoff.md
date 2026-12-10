@@ -90,6 +90,11 @@ npm run test:pdf        # /cv in PDF A4
   - stack (`modules`): un modulo per strumento, raggruppato come nella pagina, con passaggio del mouse;
   - contatti (`beacon`): un solo cubo d'accento che lampeggia.
   Su mobile servizi e stack non sono fissati: la forma ha opacità 0,4 (`alpha` in `SHAPES`) perché il testo le scorre sotto.
+- **Avvicinamento alla reference to-portfolio** (scelte di Christian):
+  - scena unica: ogni sezione porta il nucleo di poliedri e uno o due anelli in orbita (`withCore` in `shapes.js`), e su desktop la scena occupa quasi tutto lo schermo;
+  - testo in pannelli HUD (classe `.hud`): angolini, intestazione tratteggiata, sfondo chiaro sfocato; caratteri di dimensione normale;
+  - transizioni tra sezioni a barre chiare o blocchi di pixel (`src/scene/wipe.js`), solo con la scena attiva;
+  - esperienza: il mondo a continenti pieni in cubi grigio scuro (attributo `tone` dei punti, `aTone` nel motore). La maschera delle terre è `src/scene/land.js`, generata da Natural Earth (world-atlas, land-50m, dominio pubblico) a 1°.
 - **Animazioni dell'interfaccia** (`src/scripts/reveal.js`): titoli che entrano parola per parola, etichette che si decodificano, numeri che contano e fonti che si scrivono a ogni passo, link e cursore magnetici. Con reduced motion e senza JavaScript non si attiva nulla e il testo resta tutto visibile.
 - **Livelli.** Desktop con 3.000 cubi, mobile con 900.
 - **Quando la scena si spegne.** Senza WebGL2, con il risparmio dati attivo, con poca memoria o CPU, o se resta sotto i 30 fps per circa due secondi. In tutti questi casi il sito resta completo.

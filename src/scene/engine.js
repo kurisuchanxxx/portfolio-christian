@@ -83,12 +83,14 @@ const COMMON = /* glsl */ `
 const CUBE_VERT = /* glsl */ `
   ${COMMON}
   attribute vec2 aGroup;
+  attribute float aTone;  // 1 = cubo scuro (per esempio i continenti della mappa)
   uniform float uHover, uHoverAmt, uGhost, uGhostScale;
   varying vec3 vN;
   varying vec3 vL;
   varying vec3 vV;
   varying float vE;
   varying float vGate;
+  varying float vTone;
 
   void main() {
     float p = cubeP();
@@ -109,6 +111,7 @@ const CUBE_VERT = /* glsl */ `
     vL = position;
     vV = mv.xyz;
     vE = em;
+    vTone = aTone * e;
     // le scie esistono solo per i cubi in orbita, arrivati
     vGate = step(0.98, p) * (orbiting() ? 1.0 : 0.0);
     if (uGhost < 0.999 && vGate < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -123,6 +126,7 @@ const CUBE_FRAG = /* glsl */ `
   varying vec3 vV;
   varying float vE;
   varying float vGate;
+  varying float vTone;
 
   void main() {
     vec3 n = normalize(vN);
@@ -140,6 +144,10 @@ const CUBE_FRAG = /* glsl */ `
     float alpha = 0.58 + fres * 0.24 + edge * 0.34;
     alpha *= mix(0.05, 1.0, smoothstep(0.0, 0.85, clamp(vE, 0.0, 1.0)));
     float acc = clamp(vE - 1.0, 0.0, 1.0);
+    // tono scuro: grigio pieno, quasi opaco
+    float dk = vTone * (1.0 - acc);
+    col = mix(col, vec3(0.38, 0.41, 0.46) + up * 0.1 + edge * 0.12, dk);
+    alpha = mix(alpha, 0.9, dk);
     vec3 accCol = mix(uAccent, vec3(1.0), edge * 0.35 + fres * 0.15 + (up - 0.5) * 0.25);
     col = mix(col, accCol, acc);
     float blink = mix(1.0, 0.8 + 0.2 * step(0.5, fract(uTime * 0.85)), uBlink * acc);
@@ -300,6 +308,8 @@ export function createEngine(canvas, opts) {
   geo.setAttribute('aOrbit', aOrbit);
   const aParam = new InstancedBufferAttribute(new Float32Array(N), 1);
   geo.setAttribute('aParam', aParam);
+  const aTone = new InstancedBufferAttribute(new Float32Array(N), 1);
+  geo.setAttribute('aTone', aTone);
   const cubeMat = new ShaderMaterial({ uniforms: U, vertexShader: CUBE_VERT, fragmentShader: CUBE_FRAG, ...premult });
   const cubes = new Mesh(geo, cubeMat);
   cubes.frustumCulled = false;
@@ -605,6 +615,7 @@ export function createEngine(canvas, opts) {
       aGroup.array[i * 2] = aGroup.array[i * 2 + 1];
       aGroup.array[i * 2 + 1] = p.g ?? -1;
       aParam.array[i] = p.param ?? 0;
+      aTone.array[i] = p.tone ?? 0;
       if (p.orbit) {
         aOrbit.array.set(p.orbit, k);
         if (p.e < 2) orbiters.push(i);
@@ -629,8 +640,9 @@ export function createEngine(canvas, opts) {
       aGroup.array[i * 2 + 1] = -1;
       aOrbit.array.fill(0, k, k + 4);
       aParam.array[i] = 0;
+      aTone.array[i] = 0;
     }
-    aFrom.needsUpdate = aTo.needsUpdate = aMeta.needsUpdate = aGroup.needsUpdate = aOrbit.needsUpdate = aParam.needsUpdate = true;
+    aFrom.needsUpdate = aTo.needsUpdate = aMeta.needsUpdate = aGroup.needsUpdate = aOrbit.needsUpdate = aParam.needsUpdate = aTone.needsUpdate = true;
     U.uUnit.value = f;
     setPolys(shape.polys, f);
 

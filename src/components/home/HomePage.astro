@@ -46,7 +46,7 @@ const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent
   <!-- MANIFESTO -->
   <section class="about pinned" id="about" data-scene="about" data-log={ui.log.about} style={`--steps:${profile.about.paragraphs.length}`}>
     <div class="pin">
-      <div class="col-text">
+      <div class="col-text hud">
         <p class="label">{label(1, 'about')}</p>
         <h2 class="h2">{t(profile.about.title, lang)}</h2>
         <div class="about-body">
@@ -59,7 +59,7 @@ const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent
   <!-- NUMERI -->
   <section class="numbers pinned" id="numbers" data-scene="numbers" data-log={ui.log.numbers} style={`--steps:${stats.length}`}>
     <div class="pin">
-      <div class="col-text">
+      <div class="col-text hud">
         <p class="label">{label(2, 'numbers')}</p>
         <h2 class="h2">{t(ui.sections.numbersTitle, lang)}</h2>
         <ol class="stats">
@@ -81,14 +81,14 @@ const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent
 
   <!-- LAVORI -->
   <section class="work" id="work" data-scene="work" data-log={ui.log.work}>
-    <div class="col-text">
+    <div class="col-text hud">
       <p class="label">[03] {t(ui.nav.work, lang)}</p>
       <h2 class="h2">{t(ui.sections.work, lang)}</h2>
     </div>
     {featured.length === 0 && <p class="work-empty">{t(ui.work.empty, lang)}</p>}
     {featured.map((p, i) => (
       <article class="work-item" data-scene-item data-cover={p.data.cover.src} data-ratio={p.data.cover.width / p.data.cover.height}>
-        <div class="work-text">
+        <div class="work-text hud">
           <p class="label">[{pad(i + 1)}/{pad(featured.length)}] {t(p.data.type, lang)}</p>
           <h3 class="h3"><a href={localePath(lang, `/work/${p.data.slug}`)}>{t(p.data.title, lang)}</a></h3>
           <p class="work-summary">{t(p.data.summary, lang)}</p>
@@ -105,7 +105,7 @@ const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent
       </article>
     ))}
     {projects.length > 0 && (
-      <div class="work-index">
+      <div class="work-index hud">
         <h3 class="label">[{t(ui.sections.workIndex, lang)}]</h3>
         <table>
           <thead>
@@ -128,7 +128,7 @@ const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent
 
   <!-- SERVIZI -->
   <section class="services" id="services" data-scene="services" data-log={ui.log.services}>
-    <div class="col-text">
+    <div class="col-text hud">
       <p class="label">{label(4, 'services')}</p>
       <h2 class="h2">{t(ui.sections.servicesTitle, lang)}</h2>
       <ol class="service-list">
@@ -149,7 +149,7 @@ const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent
   <!-- ESPERIENZA -->
   <section class="experience pinned" id="experience" data-scene="experience" data-log={ui.log.experience} style={`--steps:${experience.length}`}>
     <div class="pin">
-      <div class="col-text">
+      <div class="col-text hud">
         <p class="label">{label(5, 'experience')}</p>
         <h2 class="h2">{t(ui.sections.experienceTitle, lang)}</h2>
         <ol class="timeline">
@@ -168,7 +168,7 @@ const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent
 
   <!-- STACK -->
   <section class="stack" id="stack" data-scene="stack" data-log={ui.log.stack}>
-    <div class="col-text">
+    <div class="col-text hud">
       <p class="label">{label(6, 'stack')}</p>
       <div class="stack-groups">
         {stack.map((g) => (
@@ -183,7 +183,7 @@ const statShape = (d: any) => JSON.stringify({ kind: d.suffix === '%' ? 'percent
 
   <!-- CONTATTI -->
   <section class="contact" id="contact" data-scene="contact" data-log={ui.log.contact}>
-    <div class="col-text">
+    <div class="col-text hud">
       <p class="label">{label(7, 'contact')}</p>
       <h2 class="h2">{t(ui.sections.contactTitle, lang)}</h2>
       <p class="contact-mail"><a href={`mailto:${settings.email}`}>{settings.email}</a></p>
